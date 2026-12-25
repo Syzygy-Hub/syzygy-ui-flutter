@@ -6,8 +6,12 @@ import '../../theme/theme.dart';
 /// Uses [LayoutBuilder], Flutter's own mechanism for reading available
 /// constraints, to decide which to render.
 class AdaptiveStack extends StatelessWidget {
-  const AdaptiveStack({super.key, required this.breakpoint, required this.children,
-    this.theme,});
+  const AdaptiveStack({
+    super.key,
+    required this.breakpoint,
+    required this.children,
+    this.theme,
+  });
 
   final double breakpoint;
   final List<Widget> children;

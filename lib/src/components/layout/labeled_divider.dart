@@ -18,8 +18,9 @@ class LabeledDivider extends StatelessWidget {
     super.key,
     required this.label,
     this.alignment = LabeledDividerAlignment.center,
-  
-    this.theme,});
+
+    this.theme,
+  });
 
   final String label;
   final LabeledDividerAlignment alignment;
@@ -29,7 +30,6 @@ class LabeledDivider extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = this.theme ?? SyzygyThemeProvider.of(context);
 
-
     final (leadingFlex, trailingFlex) = switch (alignment) {
       LabeledDividerAlignment.leading => (1, 4),
       LabeledDividerAlignment.center => (1, 1),
@@ -38,12 +38,23 @@ class LabeledDivider extends StatelessWidget {
 
     return Row(
       children: [
-        Expanded(flex: leadingFlex, child: const DividerLine()),
+        Expanded(
+          flex: leadingFlex,
+          child: DividerLine(theme: theme),
+        ),
         Padding(
           padding: EdgeInsets.symmetric(horizontal: theme.spacing.sm),
-          child: Text(label, style: Theme.of(context).textTheme.bodySmall?.copyWith(color: theme.colors.textTertiary)),
+          child: Text(
+            label,
+            style: theme.typography.footnote.copyWith(
+              color: theme.colors.textSecondary,
+            ),
+          ),
         ),
-        Expanded(flex: trailingFlex, child: const DividerLine()),
+        Expanded(
+          flex: trailingFlex,
+          child: DividerLine(theme: theme),
+        ),
       ],
     );
   }

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart' hide Badge, TabBar, BottomNavigationBar, BottomSheet, Chip;
+import 'package:flutter/material.dart' hide Badge, TabBar, BottomSheet, Chip;
 import 'package:syzygy_ui_flutter/syzygy_ui_flutter.dart';
 
 void main() {
@@ -12,8 +12,8 @@ class ExampleApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'syzygy_ui_flutter example',
-      theme: AppTheme.light(),
-      darkTheme: AppTheme.dark(),
+      // Follows the system light/dark setting, dialogs and toasts included.
+      builder: (context, child) => SyzygyThemeProvider(child: child!),
       home: const ComponentGalleryPage(),
     );
   }
@@ -64,11 +64,12 @@ class ComponentGalleryPage extends StatelessWidget {
           const SizedBox(height: AppSpacing.md),
           PrimaryButton(
             label: 'Show toast',
-            onPressed: () => ToastView.show(
-              context,
-              message: 'Saved successfully',
-              variant: ToastVariant.success,
-            ),
+            onPressed:
+                () => ToastView.show(
+                  context,
+                  message: 'Saved successfully',
+                  variant: ToastVariant.success,
+                ),
           ),
         ],
       ),

@@ -1,8 +1,12 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 
-/// A single destination shown in `TabBar` or `BottomNavigationBar`.
+/// A destination shown in `TabBar` or `FloatingTabBar`.
 class TabBarItem<T> {
-  const TabBarItem({required this.tag, required this.icon, required this.label});
+  const TabBarItem({
+    required this.tag,
+    required this.icon,
+    required this.label,
+  });
 
   final T tag;
   final IconData icon;

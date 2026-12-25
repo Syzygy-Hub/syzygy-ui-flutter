@@ -1,73 +1,55 @@
 import 'package:flutter/material.dart';
 
+import '../../theme/component_support.dart';
+import '../../theme/syzygy_theme_provider.dart' show syzygyRouteScope;
 import '../../theme/theme.dart';
+import 'picker_field.dart';
 
-/// A tappable field showing a formatted date, opening Flutter Material's
-/// native [showDatePicker] when tapped.
+/// A field showing a date that opens Material's [showDatePicker].
 class DatePickerField extends StatelessWidget {
   const DatePickerField({
     super.key,
     required this.label,
     this.date,
     required this.onDateChange,
-  
-    this.theme,});
+    this.theme,
+  });
 
   final String label;
   final DateTime? date;
   final ValueChanged<DateTime> onDateChange;
+  final SyzygyTheme? theme;
 
   String _format(DateTime d) =>
-      '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+      '${d.year.toString().padLeft(4, '0')}-'
+      '${d.month.toString().padLeft(2, '0')}-'
+      '${d.day.toString().padLeft(2, '0')}';
 
-  Future<void> _open(BuildContext context) async {
+  Future<void> _open(BuildContext context, SyzygyTheme theme) async {
     final now = DateTime.now();
     final picked = await showDatePicker(
       context: context,
       initialDate: date ?? now,
       firstDate: DateTime(now.year - 100),
       lastDate: DateTime(now.year + 100),
+      builder: (_, child) => syzygyRouteScope(context, themed(theme, child!)),
     );
     if (picked != null) onDateChange(picked);
   }
 
-  final SyzygyTheme? theme;
   @override
   Widget build(BuildContext context) {
     final theme = this.theme ?? SyzygyThemeProvider.of(context);
+    final value = date != null
+        ? _format(date!)
+        : SyzygyThemeProvider.stringsOf(context).selectDate;
 
-
-    return Semantics(
-      button: true,
+    return PickerField(
+      theme: theme,
       label: label,
-      child: InkWell(
-        onTap: () => _open(context),
-        borderRadius: BorderRadius.circular(theme.radius.md),
-        child: Container(
-          padding: EdgeInsets.symmetric(horizontal: theme.spacing.md, vertical: theme.spacing.sm),
-          decoration: BoxDecoration(
-            color: theme.colors.surface,
-            border: Border.all(color: theme.colors.border),
-            borderRadius: BorderRadius.circular(theme.radius.md),
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(label, style: Theme.of(context).textTheme.labelSmall?.copyWith(color: theme.colors.textTertiary)),
-                  Text(
-                    date != null ? _format(date!) : 'Select date',
-                    style: Theme.of(context).textTheme.bodyMedium,
-                  ),
-                ],
-              ),
-              Icon(Icons.calendar_today_outlined, size: 20, color: theme.colors.secondary),
-            ],
-          ),
-        ),
-      ),
+      value: value,
+      icon: Icons.calendar_today_outlined,
+      onTap: () => _open(context, theme),
     );
   }
 }

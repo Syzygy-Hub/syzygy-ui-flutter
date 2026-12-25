@@ -1,46 +1,29 @@
 import 'package:flutter/material.dart';
 
 import '../../theme/theme.dart';
+import '../buttons/icon_button.dart';
 
-/// A consistent back-navigation button, defaulting to [Navigator.pop].
+/// A back button, defaulting to [Navigator.maybePop].
 class AppBackButton extends StatelessWidget {
   const AppBackButton({
     super.key,
     this.onPressed,
     this.style,
-    this.semanticLabel = 'Back',
-  
-    this.theme,});
+    this.semanticLabel,
+    this.theme,
+  });
 
   final VoidCallback? onPressed;
   final ButtonStyle? style;
-  final String semanticLabel;
-
+  final String? semanticLabel;
   final SyzygyTheme? theme;
+
   @override
-  Widget build(BuildContext context) {
-    final theme = this.theme ?? SyzygyThemeProvider.of(context);
-
-
-    return Semantics(
-      button: true,
-      label: semanticLabel,
-      child: SizedBox(
-        height: 48,
-        width: 48,
-        child: IconButton(
-          onPressed: onPressed ?? () => Navigator.of(context).maybePop(),
-          tooltip: semanticLabel,
-          icon: const Icon(Icons.arrow_back),
-          color: theme.colors.onSurface,
-          style: style ??
-              IconButton.styleFrom(
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(theme.radius.full),
-                ),
-              ),
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => AppIconButton(
+    icon: Icons.arrow_back,
+    semanticLabel: semanticLabel ?? SyzygyThemeProvider.stringsOf(context).back,
+    onPressed: onPressed ?? () => Navigator.of(context).maybePop(),
+    style: style,
+    theme: theme,
+  );
 }

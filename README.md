@@ -1,7 +1,7 @@
 # syzygy_ui_flutter
 
 [![Flutter](https://img.shields.io/badge/Flutter-3.35+-02569B?logo=flutter&logoColor=white)](https://flutter.dev)
-[![Version](https://img.shields.io/badge/version-3.0.0-D85A30?style=flat)](https://github.com/Syzygy-Hub/syzygy-ui-flutter/releases)
+[![Version](https://img.shields.io/badge/version-3.5.0-D85A30?style=flat)](https://github.com/Syzygy-Hub/syzygy-ui-flutter/releases)
 [![Platform](https://img.shields.io/badge/Platform-Android%20%7C%20iOS%20%7C%20macOS%20%7C%20Web-lightgrey)](https://flutter.dev)
 [![License](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![CI](https://github.com/Syzygy-Hub/syzygy-ui-flutter/actions/workflows/ci.yml/badge.svg)](https://github.com/Syzygy-Hub/syzygy-ui-flutter/actions/workflows/ci.yml)
@@ -13,25 +13,24 @@
 
 The Flutter design system layer of the Syzygy ecosystem — providing SyzygyTheme, runtime theme switching, and UI components for Flutter (iOS and Android).
 
-Production-ready Flutter component library with design tokens, Dark Mode, and zero third-party dependencies.
+Flutter component library with design tokens, light, dark and high-contrast themes, and no third-party dependencies.
 
 ## Role in the Syzygy Ecosystem
 
-`syzygy-ui-flutter` is the design system layer. It depends only on `syzygy-foundation-flutter` and is independently usable without adopting Core, Services or AI.
+`syzygy-ui-flutter` is the design system layer. It depends only on the Flutter SDK and is independently usable.
 
 Full ecosystem architecture: [ecosystem-fragment.md](https://github.com/Syzygy-Hub/.github/blob/main/docs/ecosystem-fragment.md)
 
 ## Requirements
 - Flutter 3.35+
 - Dart 3.9+
-- syzygy_foundation_flutter >= 3.0.0
 
 ## Installation
 
 Add to your `pubspec.yaml`:
 ```yaml
 dependencies:
-  syzygy_ui_flutter: ^3.0.0
+  syzygy_ui_flutter: ^3.5.0
 ```
 
 Then run:
@@ -41,86 +40,105 @@ flutter pub get
 
 ## Theming
 
-Syzygy UI ships a runtime theming system built on `InheritedWidget`. The token files in `lib/src/tokens/` are unchanged; `SyzygyTheme` is the new injection layer.
-
-### Wrapping with SyzygyThemeProvider
-
-Place `SyzygyThemeProvider` inside `MaterialApp` as a child (not a parent), so `BuildContext` and `Scaffold` are available:
+Put `SyzygyThemeProvider` above the `Navigator`, so dialogs, sheets and snackbars are themed too:
 
 ```dart
 MaterialApp(
-  theme: AppTheme.light(),
-  darkTheme: AppTheme.dark(),
-  home: SyzygyThemeProvider(
-    theme: SyzygyTheme.defaultTheme,
-    builder: (context, setTheme) => MyHomePage(setTheme: setTheme),
-  ),
+  builder: (context, child) => SyzygyThemeProvider(child: child!),
+  home: const MyHomePage(),
 )
 ```
 
-### Accessing the theme
-
-In any widget that is a descendant of `SyzygyThemeProvider`, call:
+With no `theme`, it follows the system light/dark and high-contrast settings and updates live. An explicit `theme` always wins:
 
 ```dart
-final theme = SyzygyThemeProvider.of(context);
-
-// Use semantic tokens:
-theme.colors.primary
-theme.radius.md
-theme.spacing.lg
-theme.typography.headline
-theme.elevation.sm
-theme.animation.duration.normal
+SyzygyThemeProvider(theme: SyzygyTheme.dark, child: child!)
 ```
 
-If no provider is in the tree, `SyzygyThemeProvider.of` returns `SyzygyTheme.defaultTheme` — no null checks needed.
+The provider also applies the matching Material `ThemeData` to everything below it. Without a provider, components follow the brightness of the surrounding Material theme (`AppTheme.light()` / `AppTheme.dark()`).
 
-### Component-level theme override
+### Your own brand colours
 
-Every component accepts an optional `theme` constructor parameter. When supplied it takes precedence over the inherited theme, allowing per-widget overrides without touching the tree:
-
-```dart
-PrimaryButton(
-  label: 'High Contrast Action',
-  onPressed: () {},
-  theme: SyzygyTheme.highContrast,
-)
-```
-
-### Built-in themes
-
-| Constant | Description |
-|---|---|
-| `SyzygyTheme.defaultTheme` | Light palette, standard radius and typography |
-| `SyzygyTheme.dark` | Dark palette tuned for OLED screens |
-| `SyzygyTheme.highContrast` | High-contrast palette, sharp (zero) radius, heavier weights |
-
-### Runtime theme switching
-
-The `builder` callback provides a `setTheme` function you can store and call from anywhere:
+Pass `lightTheme` and `darkTheme`; the app still switches between them with the system:
 
 ```dart
 SyzygyThemeProvider(
-  builder: (context, setTheme) => ElevatedButton(
-    onPressed: () => setTheme(SyzygyTheme.dark),
-    child: const Text('Switch to Dark'),
+  lightTheme: SyzygyTheme.defaultTheme.copyWith(
+    colors: SyzygyColors.defaultColors.copyWith(
+      primary: const Color(0xFF00695C),
+      onPrimary: Colors.white,
+      primaryMuted: const Color(0xFFB2DFDB),
+      link: const Color(0xFF00695C),
+      focus: const Color(0xFF00695C),
+    ),
+  ),
+  darkTheme: SyzygyTheme.dark.copyWith(
+    colors: SyzygyColors.darkColors.copyWith(
+      primary: const Color(0xFF80CBC4),
+      onPrimary: const Color(0xFF00201C),
+      primaryMuted: const Color(0xFF004D40),
+      link: const Color(0xFF80CBC4),
+      focus: const Color(0xFF80CBC4),
+    ),
+  ),
+  child: child!,
+)
+```
+
+Check the contrast of the colours you choose. When the system asks for high contrast in light mode, `highContrastTheme` is used; pass your own to keep your brand there.
+
+A custom font goes in the typography styles (`fontFamily`).
+
+### Using the theme
+
+```dart
+final theme = SyzygyThemeProvider.of(context);
+theme.colors.primary;
+theme.radius.md;
+theme.spacing.lg;
+theme.typography.headline;
+```
+
+Every component also takes a `theme` parameter for a one-off override.
+
+### Runtime switching
+
+```dart
+SyzygyThemeProvider(
+  builder: (context, setTheme) => TextButton(
+    onPressed: () => setTheme(SyzygyTheme.dark), // setTheme(null) follows the system
+    child: const Text('Dark'),
   ),
 )
 ```
 
+### Text and translation
+
+Every built-in English string can be replaced:
+
+```dart
+SyzygyThemeProvider(
+  strings: const SyzygyStrings(retry: 'Erneut versuchen', cancel: 'Abbrechen'),
+  child: child!,
+)
+```
+
+### Inputs
+
+`CurrencyInput` follows the locale's decimal separator and reports `null` when empty; pass `currencyCode: 'JPY'` for currencies without decimals. `PhoneInput` reports `raw`, `formatted` and `e164`. `OTPInput` supports system autofill and paste. The parsers are public: `parseCurrencyInput`, `normalizePhoneNumber`, `sanitizeOneTimeCode`.
+
 ## Components
 
-79 components across 9 categories (counted individually below, excluding token/transition utility classes).
+Components by category:
 
 Several components are named to avoid colliding with Flutter Material's own widgets of the same name — either by using a distinct name (e.g. `SliderInput` instead of `Slider`, `SyzygyAppBar` instead of `AppBar`), or by hiding Material's version in favor of this library's (e.g. `import 'package:flutter/material.dart' hide TabBar;`), the same way this library's own `Badge` already hides Material's `Badge`. Any collision-hiding or collision-avoiding component is noted below.
 
-- **Buttons:** PrimaryButton, SecondaryButton, DestructiveButton, GhostButton, AppIconButton, LoadingButton, AppFloatingActionButton *(distinct name — avoids colliding with Material's `FloatingActionButton`)*, ButtonGroup
-- **Inputs:** TextInput, SecureInput, SearchInput (debounced, with clear button), ToggleSwitch, CheckboxInput, RadioButtonInput, SliderInput, Dropdown, SegmentedControl, QuantityStepper, TextArea, OTPInput, TagInput, DatePickerField, TimePickerField, AppFormField *(distinct name — avoids colliding with Flutter's own `FormField<T>` base class)*, PasswordStrengthIndicator, SearchableDropdown *(standalone anchored-overlay widget — not a `Dropdown` wrapper, since `DropdownButtonFormField` has no hook for inline search/filtering)*, PhoneInput (tappable flag + dial-code prefix, minimal 15-country default list, overridable), CurrencyInput (hand-rolled locale-style grouping, no `intl` dependency)
-- **Display:** Avatar, DividerLine, Chip *(hides Material's `Chip`)*, ListRow, SectionHeader, LazyImageView, StarRatingView, CountBadge, AvatarGroup, StatsCard *(aka MetricCard)*, RatingInput, PageControl *(aka DotIndicator; read-only, syncs with `PagerView`)*, Accordion (managed group of `CollapsibleView`-style sections; single-open-by-default via `allowMultipleOpen`), Timeline *(aka ActivityFeed)*, ColorSwatchView *(distinct name — avoids colliding with Flutter Material's own `ColorSwatch<T>` class)*
-- **Feedback:** LoadingView, EmptyStateView, ToastView, ShimmerView, ProgressBar, PullToRefresh, ErrorStateView, SkeletonView, CircularProgress, InlineAlert *(aka Banner — distinct name avoids colliding with both Material's `Banner` and `MaterialBanner`)*, AppSnackbar *(builder around Material's own `SnackBar`, not a widget — distinct name avoids colliding with Material's `SnackBar`)*, NetworkStatusBanner (consumer-driven `isOffline` prop — Flutter has no built-in connectivity API, so this doesn't self-detect), ConfirmDialog (preset `ModalDialog` variant with confirm/cancel + `isDestructive` styling)
-- **Overlay:** ModalDialog, BottomSheet *(hides Material's `BottomSheet`)*, CollapsibleView, ActionSheet, Popover, AppTooltip *(distinct name — avoids colliding with Material's `Tooltip`)*
-- **Navigation:** AppBackButton, TabBar *(hides Material's `TabBar`)*, BottomNavigationBar *(hides Material's `BottomNavigationBar`)*, SyzygyAppBar *(distinct name — no hide needed; implements `PreferredSizeWidget` so it still works in `Scaffold(appBar: ...)`)*, SideMenu *(aka Drawer — wraps Material's own `Drawer` for `Scaffold(drawer: ...)` integration)*, FloatingTabBar (floating pill bar, icon + label — distinct from the icon-only `BottomNavigationBar`), StepIndicator *(aka WizardSteps)*, Breadcrumbs
+- **Buttons:** PrimaryButton, SecondaryButton, DestructiveButton, GhostButton, AppIconButton, AppFloatingActionButton *(distinct name — avoids colliding with Material's `FloatingActionButton`)*
+- **Inputs:** TextInput, SecureInput, SearchInput (debounced, with clear button), ToggleSwitch, CheckboxInput, RadioButtonInput, SliderInput, Dropdown *(`searchable: true` adds a filtering search field)*, SegmentedControl *(`SegmentedControl.multiSelect` for several choices)*, QuantityStepper, TextArea, OTPInput, TagInput, DatePickerField, TimePickerField, AppFormField *(distinct name — avoids colliding with Flutter's own `FormField<T>` base class)*, PasswordStrengthIndicator, PhoneInput (tappable flag + dial-code prefix, minimal 15-country default list, overridable), CurrencyInput (locale-aware, no `intl` dependency)
+- **Display:** Avatar, DividerLine, Chip *(hides Material's `Chip`)*, ListRow, SectionHeader, LazyImageView, StarRatingView *(pass `onRatingChanged` for input)*, CountBadge, AvatarGroup, StatsCard *(aka MetricCard)*, PageControl *(aka DotIndicator; read-only, syncs with `PagerView`)*, Accordion (one or more collapsible sections; single-open-by-default via `allowMultipleOpen`), Timeline *(aka ActivityFeed)*, ColorSwatchView *(distinct name — avoids colliding with Flutter Material's own `ColorSwatch<T>` class)*
+- **Feedback:** LoadingView, EmptyStateView, ToastView, ProgressBar, PullToRefresh, ErrorStateView, SkeletonView, CircularProgress, InlineAlert *(aka Banner — distinct name avoids colliding with both Material's `Banner` and `MaterialBanner`)*, AppSnackbar *(builder around Material's own `SnackBar`, not a widget — distinct name avoids colliding with Material's `SnackBar`)*, NetworkStatusBanner (consumer-driven `isOffline` prop — Flutter has no built-in connectivity API, so this doesn't self-detect), ConfirmDialog (preset `ModalDialog` variant with confirm/cancel + `isDestructive` styling)
+- **Overlay:** ModalDialog, BottomSheet *(hides Material's `BottomSheet`)*, ActionSheet, Popover, AppTooltip *(distinct name — avoids colliding with Material's `Tooltip`)*
+- **Navigation:** AppBackButton, TabBar *(hides Material's `TabBar`)*, SyzygyAppBar *(distinct name — no hide needed; implements `PreferredSizeWidget` so it still works in `Scaffold(appBar: ...)`)*, SideMenu *(aka Drawer — wraps Material's own `Drawer` for `Scaffold(drawer: ...)` integration)*, FloatingTabBar (floating pill bar; `showLabels: false` for icons only), StepIndicator *(aka WizardSteps)*, Breadcrumbs
 - **Cards:** CardView
 - **Badges:** Badge *(hides Material's `Badge`)*
 - **Layout:** KeyboardAvoidingScrollView, PagerView *(swipeable paged content, not navigation chrome; `onPageChanged` reports the current page index for you to use as local state — e.g. a carousel — or feed into a navigator, as needed)*, AdaptiveStack, FlowLayout, StickyHeader, SafeAreaWrapper (themed wrapper around Flutter's own native `SafeArea`), LabeledDivider (wraps `DividerLine` with a centered/leading/trailing label)
@@ -130,42 +148,29 @@ Several components are named to avoid colliding with Flutter Material's own widg
 
 **NetworkStatusBanner — Flutter note**: Flutter has no built-in connectivity API, so real network detection requires a third-party package that this library deliberately does not bundle. The banner is controlled/presentational — pass `isOffline` from your own network state.
 
-## Upgrading to 3.0.0
+## Upgrading to 3.5.0
 
-- **Foundation 3.0.0 is now required** — add `syzygy_foundation_flutter: ^3.0.0` to your `pubspec.yaml` dependencies.
-- **Radius.xl corrected to 24** (was 16) — if you have hardcoded the value `16` for `xl` corner radius, update to `24`.
-
-See [CHANGELOG.md](CHANGELOG.md) for the full list of changes.
+3.5.0 has breaking changes. See the migration table in [CHANGELOG.md](CHANGELOG.md).
 
 ## Design Tokens
 
 All tokens live under `lib/src/tokens/`.
 
-### Colors (`AppColors`)
-Registered as a `ThemeExtension<AppColors>` via `AppTheme.light()`/`AppTheme.dark()`; resolve with `AppColors.of(context)`. Each color also has a matching `on*` counterpart (e.g. `onPrimary`) for content placed on top of it.
+### Colors
+
+Colors come from the Syzygy token file, generated into `lib/src/tokens/color_tokens.dart` (do not edit it). `SyzygyTheme.colors` and the `AppColors` theme extension both read from it.
 
 | Token | Light | Dark |
 |---|---|---|
-| `primary` | `#2563EB` | `#3B82F6` |
-| `secondary` | `#64748B` | `#94A3B8` |
-| `destructive` / `error` | `#DC2626` | `#F87171` |
-| `success` | `#16A34A` | `#4ADE80` |
-| `warning` | `#D97706` | `#FBBF24` |
-| `surface` | `#FFFFFF` | `#1E293B` |
-| `background` | `#F8FAFC` | `#0F172A` |
-| `border` | `#E2E8F0` | `#334155` |
-| `disabled` | `#CBD5E1` | `#334155` |
-| `primaryMuted` | `#DBEAFE` | `#1E3A8A` |
-| `destructiveMuted` | `#FEE2E2` | `#7F1D1D` |
-| `successMuted` | `#DCFCE7` | `#14532D` |
-| `warningMuted` | `#FEF3C7` | `#78350F` |
-| `surfaceSecondary` | `#F1F5F9` | `#273549` |
-| `surfaceTertiary` | `#E2E8F0` | `#334155` |
-| `textTertiary` | `#94A3B8` | `#64748B` |
-| `overlay` | `#000000` @ 40% | `#000000` @ 60% |
-| `link` | `#1D4ED8` | `#60A5FA` |
-| `focus` | `#2563EB` | `#60A5FA` |
-| `separator` | `#CBD5E1` | `#334155` |
+| `primary` | `#5B52C4` | `#ADA7F0` |
+| `error` / `destructive` | `#C42B2B` | `#FF8A80` |
+| `success` | `#146C51` | `#5FD3A8` |
+| `warning` | `#8F5200` | `#FFC266` |
+| `background` | `#F4F4F8` | `#000000` |
+| `surface` | `#FFFFFF` | `#1C1C1E` |
+| `textPrimary` | `#1C1C1E` | `#F2F2F7` |
+| `textSecondary` | `#55555C` | `#B4B4BA` |
+| `border` | `#D1D1D6` | `#48484A` |
 
 ### Typography (`AppTypography`)
 Thin wrappers over `Theme.of(context).textTheme`: `displayLarge` · `headlineLarge` · `headlineMedium` · `titleLarge` · `titleMedium` · `bodyLarge` · `bodyMedium` · `bodySmall` · `labelLarge` · `labelSmall` · `largeTitle` (bold `displayLarge`).
@@ -264,22 +269,24 @@ See the [Components](#components) list above for everything else available.
 ## Contributing & Releases
 
 ### Making a release
-1. Make changes and ensure tests pass:
+1. On a `release/x.y.z` branch, set the version in `pubspec.yaml`, `syzygy.yml` and `lib/src/version.dart`, and add a `## [x.y.z] - YYYY-MM-DD` entry to `CHANGELOG.md`.
+2. Check:
 ```sh
-   flutter test
-   flutter analyze
+flutter analyze
+flutter test
+dart pub publish --dry-run
 ```
-2. Commit with release prefix:
-```sh
-   git commit -m "release: 1.2.0 — description"
-   git push origin main
-```
-3. CI automatically runs tests, syncs pubspec.yaml version, and creates GitHub release.
+3. Open a pull request into `main` and merge it once CI is green.
+4. Tag the merge commit with the bare version (no `v`) and push the tag. The release workflow publishes to pub.dev and creates the GitHub release.
+
+Golden images in `test/goldens/` are compared on macOS only. Regenerate them there with `flutter test --update-goldens test/golden_test.dart`.
 
 ### Version format
 - Patch: `1.0.1` — bug fixes
-- Minor: `1.1.0` — new components
+- Minor: `1.1.0` — new features
 - Major: `2.0.0` — breaking changes
+
+3.5.0 is an agreed exception: it has breaking changes, kept in step with the other Syzygy layers.
 
 ## License
 

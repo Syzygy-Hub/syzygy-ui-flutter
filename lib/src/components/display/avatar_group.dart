@@ -11,18 +11,15 @@ class AvatarGroup extends StatelessWidget {
     required this.avatars,
     this.max = 4,
     this.size = AvatarSize.medium,
-  
-    this.theme,});
+
+    this.theme,
+  });
 
   final List<String> avatars;
   final int max;
   final AvatarSize size;
 
-  double get _dimension => switch (size) {
-        AvatarSize.small => 32,
-        AvatarSize.medium => 44,
-        AvatarSize.large => 64,
-      };
+  double get _dimension => size.dimension;
 
   final SyzygyTheme? theme;
   @override
@@ -34,8 +31,12 @@ class AvatarGroup extends StatelessWidget {
     final overlap = _dimension * 0.6;
 
     return SizedBox(
-      height: _dimension,
-      width: overlap * (visible.length + (overflow > 0 ? 1 : 0)) + (_dimension - overlap),
+      // Each avatar has a 2px ring around it.
+      height: _dimension + 4,
+      width:
+          overlap * (visible.length + (overflow > 0 ? 1 : 0)) +
+          (_dimension - overlap) +
+          4,
       child: Stack(
         children: [
           for (var i = 0; i < visible.length; i++)
@@ -46,24 +47,29 @@ class AvatarGroup extends StatelessWidget {
                   shape: BoxShape.circle,
                   border: Border.all(color: theme.colors.surface, width: 2),
                 ),
-                child: Avatar(initials: visible[i], size: size),
+                child: Avatar(initials: visible[i], size: size, theme: theme),
               ),
             ),
           if (overflow > 0)
             Positioned(
               left: overlap * visible.length,
               child: Container(
-                width: _dimension,
-                height: _dimension,
+                width: _dimension + 4,
+                height: _dimension + 4,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   color: theme.colors.surfaceTertiary,
                   border: Border.all(color: theme.colors.surface, width: 2),
                 ),
-                child: Text(
-                  '+$overflow',
-                  style: Theme.of(context).textTheme.labelMedium?.copyWith(color: theme.colors.onSurface),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    '+$overflow',
+                    style: theme.typography.footnote.copyWith(
+                      color: theme.colors.onSurface,
+                    ),
+                  ),
                 ),
               ),
             ),

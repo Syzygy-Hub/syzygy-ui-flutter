@@ -20,8 +20,9 @@ class SafeAreaWrapper extends StatelessWidget {
     this.bottom = true,
     this.left = true,
     this.right = true,
-  
-    this.theme,});
+
+    this.theme,
+  });
 
   final Widget child;
   final bool top;

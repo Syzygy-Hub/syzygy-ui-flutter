@@ -1,67 +1,47 @@
 import 'package:flutter/material.dart';
 
+import '../../theme/component_support.dart';
+import '../../theme/syzygy_theme_provider.dart' show syzygyRouteScope;
 import '../../theme/theme.dart';
+import 'picker_field.dart';
 
-/// A tappable field showing a formatted time, opening Flutter Material's
-/// native [showTimePicker] when tapped.
+/// A field showing a time that opens Material's [showTimePicker].
 class TimePickerField extends StatelessWidget {
   const TimePickerField({
     super.key,
     required this.label,
     this.time,
     required this.onTimeChange,
-  
-    this.theme,});
+    this.theme,
+  });
 
   final String label;
   final TimeOfDay? time;
   final ValueChanged<TimeOfDay> onTimeChange;
+  final SyzygyTheme? theme;
 
-  Future<void> _open(BuildContext context) async {
+  Future<void> _open(BuildContext context, SyzygyTheme theme) async {
     final picked = await showTimePicker(
       context: context,
       initialTime: time ?? TimeOfDay.now(),
+      builder: (_, child) => syzygyRouteScope(context, themed(theme, child!)),
     );
     if (picked != null) onTimeChange(picked);
   }
 
-  final SyzygyTheme? theme;
   @override
   Widget build(BuildContext context) {
     final theme = this.theme ?? SyzygyThemeProvider.of(context);
+    final value = time != null
+        ? time!.format(context)
+        : SyzygyThemeProvider.stringsOf(context).selectTime;
 
-
-    return Semantics(
-      button: true,
+    return PickerField(
+      theme: theme,
       label: label,
-      child: InkWell(
-        onTap: () => _open(context),
-        borderRadius: BorderRadius.circular(theme.radius.md),
-        child: Container(
-          padding: EdgeInsets.symmetric(horizontal: theme.spacing.md, vertical: theme.spacing.sm),
-          decoration: BoxDecoration(
-            color: theme.colors.surface,
-            border: Border.all(color: theme.colors.border),
-            borderRadius: BorderRadius.circular(theme.radius.md),
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(label, style: Theme.of(context).textTheme.labelSmall?.copyWith(color: theme.colors.textTertiary)),
-                  Text(
-                    time != null ? time!.format(context) : 'Select time',
-                    style: Theme.of(context).textTheme.bodyMedium,
-                  ),
-                ],
-              ),
-              Icon(Icons.access_time_outlined, size: 20, color: theme.colors.secondary),
-            ],
-          ),
-        ),
-      ),
+      value: value,
+      icon: Icons.access_time_outlined,
+      onTap: () => _open(context, theme),
     );
   }
 }

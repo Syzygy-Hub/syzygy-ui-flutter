@@ -1,60 +1,67 @@
 import 'package:flutter/material.dart';
 
-import '../buttons/primary_button.dart';
 import '../../theme/theme.dart';
+import '../buttons/primary_button.dart';
 
-/// An icon, title, subtitle, and retry action for error states. Mirrors
-/// [EmptyStateView]'s structure with a destructive-tinted icon and a
-/// mandatory retry action.
+/// An icon, title, subtitle and retry action for error states.
 class ErrorStateView extends StatelessWidget {
   const ErrorStateView({
     super.key,
     required this.title,
     this.subtitle,
-    this.retryLabel = 'Retry',
+    this.retryLabel,
     required this.onRetryPressed,
     this.icon = Icons.error_outline,
-  
-    this.theme,});
+    this.theme,
+  });
 
   final String title;
   final String? subtitle;
-  final String retryLabel;
+  final String? retryLabel;
   final VoidCallback onRetryPressed;
   final IconData icon;
-
   final SyzygyTheme? theme;
+
   @override
   Widget build(BuildContext context) {
     final theme = this.theme ?? SyzygyThemeProvider.of(context);
 
-
-    return Semantics(
-      label: subtitle == null ? title : '$title. $subtitle',
-      child: Padding(
-        padding: EdgeInsets.all(theme.spacing.lg),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, size: 48, color: theme.colors.destructive),
-            SizedBox(height: theme.spacing.md),
-            Text(
+    return Padding(
+      padding: EdgeInsets.all(theme.spacing.lg),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          ExcludeSemantics(
+            child: Icon(icon, size: 48, color: theme.colors.destructive),
+          ),
+          SizedBox(height: theme.spacing.md),
+          Semantics(
+            header: true,
+            child: Text(
               title,
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(color: theme.colors.onSurface),
+              style: theme.typography.headline.copyWith(
+                color: theme.colors.onSurface,
+              ),
               textAlign: TextAlign.center,
             ),
-            if (subtitle != null) ...[
-              SizedBox(height: theme.spacing.xs),
-              Text(
-                subtitle!,
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: theme.colors.secondary),
-                textAlign: TextAlign.center,
+          ),
+          if (subtitle != null) ...[
+            SizedBox(height: theme.spacing.xs),
+            Text(
+              subtitle!,
+              style: theme.typography.subheadline.copyWith(
+                color: theme.colors.textSecondary,
               ),
-            ],
-            SizedBox(height: theme.spacing.lg),
-            PrimaryButton(label: retryLabel, onPressed: onRetryPressed),
+              textAlign: TextAlign.center,
+            ),
           ],
-        ),
+          SizedBox(height: theme.spacing.lg),
+          PrimaryButton(
+            label: retryLabel ?? SyzygyThemeProvider.stringsOf(context).retry,
+            onPressed: onRetryPressed,
+            theme: theme,
+          ),
+        ],
       ),
     );
   }

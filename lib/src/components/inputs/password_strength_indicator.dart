@@ -4,14 +4,17 @@ import '../../theme/theme.dart';
 
 enum _Strength { weak, fair, strong, veryStrong }
 
-/// Computes a real (not hardcoded) password-strength heuristic from length
-/// and character-class variety, then renders a 4-segment strength bar plus
-/// a text label.
+/// Rates a password from its length and character variety and shows a
+/// four-segment bar with a label.
 class PasswordStrengthIndicator extends StatelessWidget {
-  const PasswordStrengthIndicator({super.key, required this.password,
-    this.theme,});
+  const PasswordStrengthIndicator({
+    super.key,
+    required this.password,
+    this.theme,
+  });
 
   final String password;
+  final SyzygyTheme? theme;
 
   _Strength get _strength {
     if (password.isEmpty) return _Strength.weak;
@@ -35,45 +38,38 @@ class PasswordStrengthIndicator extends StatelessWidget {
     return _Strength.veryStrong;
   }
 
-  final SyzygyTheme? theme;
   @override
   Widget build(BuildContext context) {
     final theme = this.theme ?? SyzygyThemeProvider.of(context);
-
-    final strength = _strength;
-    final filledSegments = switch (strength) {
-      _Strength.weak => 1,
-      _Strength.fair => 2,
-      _Strength.strong => 3,
-      _Strength.veryStrong => 4,
-    };
-    final color = switch (strength) {
-      _Strength.weak => theme.colors.error,
-      _Strength.fair => theme.colors.warning,
-      _Strength.strong => theme.colors.success,
-      _Strength.veryStrong => theme.colors.primary,
-    };
-    final label = switch (strength) {
-      _Strength.weak => 'Weak',
-      _Strength.fair => 'Fair',
-      _Strength.strong => 'Strong',
-      _Strength.veryStrong => 'Very Strong',
+    final strings = SyzygyThemeProvider.stringsOf(context);
+    final (filled, color, label) = switch (_strength) {
+      _Strength.weak => (1, theme.colors.error, strings.passwordWeak),
+      _Strength.fair => (2, theme.colors.warning, strings.passwordFair),
+      _Strength.strong => (3, theme.colors.success, strings.passwordStrong),
+      _Strength.veryStrong => (
+        4,
+        theme.colors.primary,
+        strings.passwordVeryStrong,
+      ),
     };
 
     return Semantics(
-      label: 'Password strength: $label',
+      label: strings.passwordStrength(label),
+      excludeSemantics: true,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
         children: [
           Row(
             children: List.generate(4, (index) {
-              final filled = index < filledSegments;
               return Expanded(
                 child: Container(
                   height: 4,
-                  margin: EdgeInsets.only(right: index == 3 ? 0 : theme.spacing.xxs),
+                  margin: EdgeInsets.only(
+                    right: index == 3 ? 0 : theme.spacing.xxs,
+                  ),
                   decoration: BoxDecoration(
-                    color: filled ? color : theme.colors.border,
+                    color: index < filled ? color : theme.colors.border,
                     borderRadius: BorderRadius.circular(theme.radius.xs),
                   ),
                 ),
@@ -81,7 +77,7 @@ class PasswordStrengthIndicator extends StatelessWidget {
             }),
           ),
           SizedBox(height: theme.spacing.xxs),
-          Text(label, style: Theme.of(context).textTheme.bodySmall?.copyWith(color: color)),
+          Text(label, style: theme.typography.footnote.copyWith(color: color)),
         ],
       ),
     );

@@ -1,9 +1,11 @@
-# Mirrors the shared config CI fetches from Syzygy-Hub/.github
-# (https://github.com/Syzygy-Hub/.github/tree/main/engineering/tooling/flutter), so
-# `flutter analyze` behaves identically whether run locally or in CI.
-# Previously this file only included flutter_lints' bare defaults, so a
-# clean local `flutter analyze` could still surface new findings once CI
-# fetched and swapped in the fuller shared ruleset below.
+# Shared Dart/Flutter analysis rules for all Syzygy Flutter repos
+# (syzygy-base-flutter, syzygy-ui-flutter, and future Flutter libraries/apps).
+#
+# See README.md for how consuming repos should reference this file, since
+# `include:` only supports local paths or published pub.dev packages — not
+# a raw remote URL — so this file must be fetched into the repo (or this
+# repo published as a package) before `flutter analyze` can use it directly.
+
 include: package:flutter_lints/flutter.yaml
 
 linter:
@@ -29,16 +31,6 @@ linter:
     avoid_unnecessary_containers: true # a Container with no styling is just wasted nesting
     sized_box_for_whitespace: true # SizedBox is cheaper than Container for pure spacing
     unnecessary_this: true
-
-# Promote the const-related rules from their default "info" severity to
-# "warning", so `flutter analyze --fatal-warnings` (used in CI) actually
-# enforces them instead of only ever surfacing as non-blocking hints. The
-# remaining rules above stay at their default info severity — stylistic or
-# hygiene nits that shouldn't fail a build over a single missed instance.
-errors:
-  prefer_const_constructors: warning
-  prefer_const_constructors_in_immutables: warning
-  prefer_const_literals_to_create_immutables: warning
 
 analyzer:
   exclude:

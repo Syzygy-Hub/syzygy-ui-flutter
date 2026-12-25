@@ -14,7 +14,11 @@ class _StickyHeaderDelegate extends SliverPersistentHeaderDelegate {
   double get maxExtent => height;
 
   @override
-  Widget build(BuildContext context, double shrinkOffset, bool overlapsContent) {
+  Widget build(
+    BuildContext context,
+    double shrinkOffset,
+    bool overlapsContent,
+  ) {
     return SizedBox.expand(child: child);
   }
 
@@ -34,8 +38,9 @@ class StickyHeader extends StatelessWidget {
     required this.header,
     required this.child,
     this.headerHeight = kToolbarHeight,
-  
-    this.theme,});
+
+    this.theme,
+  });
 
   final Widget header;
   final Widget child;
@@ -48,7 +53,11 @@ class StickyHeader extends StatelessWidget {
       slivers: [
         SliverPersistentHeader(
           pinned: true,
-          delegate: _StickyHeaderDelegate(child: header, height: headerHeight),
+          delegate: _StickyHeaderDelegate(
+            child: header,
+            // Grows with the text size so large text is not clipped.
+            height: MediaQuery.textScalerOf(context).scale(headerHeight),
+          ),
         ),
         SliverToBoxAdapter(child: child),
       ],

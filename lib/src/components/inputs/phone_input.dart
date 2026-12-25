@@ -1,11 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../theme/component_support.dart';
+import '../../theme/syzygy_theme_provider.dart' show syzygyRouteScope;
 import '../../theme/theme.dart';
+import '../../utils/input_parsing.dart';
 
 /// A single selectable country entry for [PhoneInput].
 class PhoneCountry {
-  const PhoneCountry({required this.flagEmoji, required this.dialCode, required this.name});
+  const PhoneCountry({
+    required this.flagEmoji,
+    required this.dialCode,
+    required this.name,
+  });
 
   final String flagEmoji;
   final String dialCode;
@@ -14,10 +21,8 @@ class PhoneCountry {
   String get label => '$flagEmoji $dialCode';
 }
 
-/// A deliberately minimal, real, hardcoded starter set of common countries
-/// (correct flag emoji + dial codes). This is NOT full ISO 3166 coverage —
-/// consumers needing the complete country list should pass their own via
-/// [PhoneInput.countries].
+/// A small starter set of countries. Pass your own to [PhoneInput.countries]
+/// for full coverage or translated names.
 const List<PhoneCountry> kDefaultPhoneCountries = [
   PhoneCountry(flagEmoji: '🇺🇸', dialCode: '+1', name: 'United States'),
   PhoneCountry(flagEmoji: '🇨🇦', dialCode: '+1', name: 'Canada'),
@@ -36,46 +41,68 @@ const List<PhoneCountry> kDefaultPhoneCountries = [
   PhoneCountry(flagEmoji: '🇳🇬', dialCode: '+234', name: 'Nigeria'),
 ];
 
-/// The value reported by [PhoneInput.onChanged]: both a formatted display
-/// string and the raw digits-only number, so consumers don't have to
-/// re-derive whichever form they need (formatted for display, raw for
-/// storage/validation/E.164 assembly).
+/// The value reported by [PhoneInput.onChanged]. All fields are empty when the
+/// field is empty.
 class PhoneNumberValue {
-  const PhoneNumberValue({required this.raw, required this.formatted});
+  const PhoneNumberValue({
+    required this.raw,
+    required this.formatted,
+    required this.e164,
+  });
 
-  /// Digits only, no dial code, no separators (e.g. "5551234567").
+  /// The typed number: digits, with a leading "+" only if it was typed.
   final String raw;
 
-  /// Dial code + raw number as typed, with the country prefix (e.g.
-  /// "+1 5551234567").
+  /// The number as shown, with the dial code in front.
   final String formatted;
+
+  /// "+" and up to 15 digits, using the selected dial code when the typed
+  /// number has no "+".
+  final String e164;
 }
 
-/// A text field with a tappable country-code prefix selector (flag emoji +
-/// dial code) and a numeric keyboard.
+/// A phone number field with a country-code selector.
 class PhoneInput extends StatefulWidget {
   const PhoneInput({
     super.key,
     this.label,
+    this.value,
     this.initialCountry,
     this.countries = kDefaultPhoneCountries,
+    this.enabled = true,
     this.onChanged,
-  
-    this.theme,});
+    this.theme,
+  });
 
   final String? label;
+
+  /// Drives the field from your state; empty or null (after a value) clears it.
+  final String? value;
   final PhoneCountry? initialCountry;
   final List<PhoneCountry> countries;
+  final bool enabled;
   final ValueChanged<PhoneNumberValue>? onChanged;
-
   final SyzygyTheme? theme;
+
   @override
   State<PhoneInput> createState() => _PhoneInputState();
 }
 
 class _PhoneInputState extends State<PhoneInput> {
   late PhoneCountry _country = widget.initialCountry ?? widget.countries.first;
-  final TextEditingController _controller = TextEditingController();
+  late final TextEditingController _controller = TextEditingController(
+    text: widget.value ?? '',
+  );
+
+  @override
+  void didUpdateWidget(PhoneInput oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.value != widget.value &&
+        normalizePhoneNumber(widget.value ?? '') !=
+            normalizePhoneNumber(_controller.text)) {
+      _controller.text = widget.value ?? '';
+    }
+  }
 
   @override
   void dispose() {
@@ -84,30 +111,86 @@ class _PhoneInputState extends State<PhoneInput> {
   }
 
   void _emit() {
-    final raw = _controller.text.replaceAll(RegExp(r'\D'), '');
-    widget.onChanged?.call(PhoneNumberValue(raw: raw, formatted: '${_country.dialCode} ${_controller.text}'));
+    final raw = normalizePhoneNumber(_controller.text);
+    if (raw.isEmpty) {
+      widget.onChanged?.call(
+        const PhoneNumberValue(raw: '', formatted: '', e164: ''),
+      );
+      return;
+    }
+    final international = raw.startsWith('+');
+    widget.onChanged?.call(
+      PhoneNumberValue(
+        raw: raw,
+        formatted: international
+            ? _controller.text.trim()
+            : '${_country.dialCode} ${_controller.text.trim()}',
+        e164: international
+            ? raw
+            : normalizePhoneNumber('${_country.dialCode}$raw'),
+      ),
+    );
   }
 
-  Future<void> _pickCountry() async {
-    final colors = SyzygyThemeProvider.of(context).colors;
+  static TextEditingValue _limit(
+    TextEditingValue oldValue,
+    TextEditingValue next,
+  ) {
+    final buffer = StringBuffer();
+    var digits = 0;
+    for (final char in next.text.split('')) {
+      if (RegExp(r'[0-9]').hasMatch(char)) {
+        if (digits == kMaxPhoneDigits) continue;
+        digits++;
+      } else if (char == '+') {
+        if (buffer.toString().trim().isNotEmpty) continue;
+      } else if (!RegExp(r'[\s\-()]').hasMatch(char)) {
+        continue;
+      }
+      buffer.write(char);
+    }
+    final text = buffer.toString();
+    if (text == next.text) return next;
+    return TextEditingValue(
+      text: text,
+      selection: TextSelection.collapsed(offset: text.length),
+    );
+  }
+
+  Future<void> _pickCountry(SyzygyTheme theme) async {
+    final caller = context;
     final selected = await showModalBottomSheet<PhoneCountry>(
-      context: context,
-      backgroundColor: colors.surface,
-      builder: (context) => SafeArea(
-        child: ListView(
-          shrinkWrap: true,
-          children: widget.countries
-              .map((c) => ListTile(
-                    leading: Text(c.flagEmoji, style: const TextStyle(fontSize: 20)),
-                    title: Text(c.name),
-                    trailing: Text(c.dialCode),
-                    onTap: () => Navigator.of(context).pop(c),
-                  ))
-              .toList(),
+      context: caller,
+      backgroundColor: theme.colors.surface,
+      barrierColor: theme.colors.barrier,
+      builder: (context) => syzygyRouteScope(
+        caller,
+        themed(
+          theme,
+          SafeArea(
+            child: Material(
+              color: theme.colors.surface,
+              child: ListView(
+                shrinkWrap: true,
+                children: [
+                  for (final c in widget.countries)
+                    ListTile(
+                      leading: ExcludeSemantics(
+                        child: Text(c.flagEmoji, style: theme.typography.title),
+                      ),
+                      title: Text(c.name, style: inputTextStyle(theme)),
+                      trailing: Text(c.dialCode, style: inputTextStyle(theme)),
+                      selected: c == _country,
+                      onTap: () => Navigator.of(context).pop(c),
+                    ),
+                ],
+              ),
+            ),
+          ),
         ),
       ),
     );
-    if (selected != null) {
+    if (selected != null && mounted) {
       setState(() => _country = selected);
       _emit();
     }
@@ -116,57 +199,85 @@ class _PhoneInputState extends State<PhoneInput> {
   @override
   Widget build(BuildContext context) {
     final theme = widget.theme ?? SyzygyThemeProvider.of(context);
+    final strings = SyzygyThemeProvider.stringsOf(context);
+    final radius = BorderRadius.circular(theme.radius.md);
 
-
-    return Semantics(
-      label: 'Phone number input',
-      child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        if (widget.label != null) ...[
-          Text(widget.label!, style: Theme.of(context).textTheme.labelLarge?.copyWith(color: theme.colors.onSurface)),
-          SizedBox(height: theme.spacing.xs),
-        ],
-        ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 48),
-          child: Row(
+    return themed(
+      theme,
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (widget.label != null) ...[
+            ExcludeSemantics(
+              child: Text(widget.label!, style: fieldLabelStyle(theme)),
+            ),
+            SizedBox(height: theme.spacing.xs),
+          ],
+          Row(
             children: [
-              InkWell(
-                onTap: _pickCountry,
-                child: Container(
-                  padding: EdgeInsets.symmetric(horizontal: theme.spacing.sm, vertical: theme.spacing.sm),
-                  decoration: BoxDecoration(
-                    color: theme.colors.surface,
-                    borderRadius: BorderRadius.circular(theme.radius.md),
-                    border: Border.all(color: theme.colors.border),
+              Semantics(
+                button: true,
+                enabled: widget.enabled,
+                label: strings.selectCountry,
+                value: '${_country.name} ${_country.dialCode}',
+                onTap: widget.enabled ? () => _pickCountry(theme) : null,
+                excludeSemantics: true,
+                child: InkWell(
+                  onTap: widget.enabled ? () => _pickCountry(theme) : null,
+                  borderRadius: radius,
+                  child: Container(
+                    constraints: const BoxConstraints(
+                      minHeight: 48,
+                      minWidth: 48,
+                    ),
+                    padding: EdgeInsets.symmetric(horizontal: theme.spacing.sm),
+                    decoration: BoxDecoration(
+                      color: theme.colors.surface,
+                      borderRadius: radius,
+                      border: Border.all(color: theme.colors.border),
+                    ),
+                    child: Center(
+                      widthFactor: 1,
+                      heightFactor: 1,
+                      child: Text(
+                        _country.label,
+                        style: inputTextStyle(theme, enabled: widget.enabled),
+                      ),
+                    ),
                   ),
-                  child: Text(_country.label, style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: theme.colors.onSurface)),
                 ),
               ),
               SizedBox(width: theme.spacing.sm),
               Expanded(
-                child: TextField(
-                  controller: _controller,
-                  keyboardType: TextInputType.phone,
-                  textInputAction: TextInputAction.next,
-                  inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[\d\s\-()]'))],
-                  onChanged: (_) => _emit(),
-                  decoration: InputDecoration(
-                    filled: true,
-                    fillColor: theme.colors.surface,
-                    hintText: 'Phone number',
-                    contentPadding: EdgeInsets.symmetric(horizontal: theme.spacing.md, vertical: theme.spacing.sm),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(theme.radius.md),
-                      borderSide: BorderSide(color: theme.colors.border),
+                child: Semantics(
+                  label: widget.label ?? strings.phoneNumber,
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: 48),
+                    child: TextField(
+                      controller: _controller,
+                      enabled: widget.enabled,
+                      keyboardType: TextInputType.phone,
+                      textInputAction: TextInputAction.next,
+                      autofillHints: widget.enabled
+                          ? const [AutofillHints.telephoneNumber]
+                          : null,
+                      inputFormatters: const [
+                        TextInputFormatter.withFunction(_limit),
+                      ],
+                      style: inputTextStyle(theme, enabled: widget.enabled),
+                      onChanged: (_) => _emit(),
+                      decoration: inputDecoration(
+                        theme,
+                        hintText: strings.phoneNumber,
+                      ),
                     ),
                   ),
                 ),
               ),
             ],
           ),
-        ),
-      ],
+        ],
       ),
     );
   }

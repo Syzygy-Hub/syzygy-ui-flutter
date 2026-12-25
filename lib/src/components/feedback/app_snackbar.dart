@@ -1,18 +1,11 @@
+import 'package:flutter/material.dart' as material;
 import 'package:flutter/material.dart' hide SnackBar;
-import 'package:flutter/material.dart' as material show SnackBar;
 
-import '../../tokens/radius.dart';
 import '../../theme/theme.dart';
 
-/// A themed, opinionated `SnackBar`-building factory.
-///
-/// Flutter Material already ships a full `SnackBar` widget plus a
-/// `ScaffoldMessenger.showSnackBar()` overlay/queueing system — rather than
-/// reinventing that, `AppSnackbar.build(...)` returns a configured
-/// `material.SnackBar` that a consumer passes straight to
-/// `ScaffoldMessenger.of(context).showSnackBar(...)`. This is the idiomatic
-/// Flutter way to customize snackbar appearance without fighting the
-/// framework's existing overlay system.
+/// Builds a themed `SnackBar` to pass to
+/// `ScaffoldMessenger.of(context).showSnackBar(...)`. It uses the inverse
+/// surface, so it stands out in both light and dark.
 class AppSnackbar {
   AppSnackbar._();
 
@@ -21,16 +14,27 @@ class AppSnackbar {
     required String message,
     String? actionLabel,
     VoidCallback? onAction,
+    SyzygyTheme? theme,
   }) {
-    final colors = SyzygyThemeProvider.of(context).colors;
+    final t = theme ?? SyzygyThemeProvider.of(context);
+    final colors = t.colors;
 
     return material.SnackBar(
-      content: Text(message, style: TextStyle(color: colors.onSurface)),
-      backgroundColor: colors.surfaceSecondary,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.md)),
+      content: Text(
+        message,
+        style: t.typography.subheadline.copyWith(color: colors.textInverse),
+      ),
+      backgroundColor: colors.textPrimary,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(t.radius.md),
+      ),
       behavior: SnackBarBehavior.floating,
       action: (actionLabel != null && onAction != null)
-          ? SnackBarAction(label: actionLabel, textColor: colors.primary, onPressed: onAction)
+          ? SnackBarAction(
+              label: actionLabel,
+              textColor: colors.primaryMuted,
+              onPressed: onAction,
+            )
           : null,
     );
   }

@@ -5,8 +5,7 @@ import '../../theme/theme.dart';
 /// A hairline horizontal rule. Named `DividerLine` (not `Divider`) to avoid
 /// colliding with Flutter Material's own [Divider].
 class DividerLine extends StatelessWidget {
-  const DividerLine({super.key,
-    this.theme,});
+  const DividerLine({super.key, this.theme});
 
   final SyzygyTheme? theme;
   @override

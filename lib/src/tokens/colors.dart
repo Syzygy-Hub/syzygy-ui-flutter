@@ -1,104 +1,7 @@
 import 'package:flutter/material.dart';
 
-/// Semantic color tokens for light mode.
-class AppColorsLight {
-  AppColorsLight._();
-
-  static const Color primary = Color(0xFF2563EB);
-  static const Color onPrimary = Color(0xFFFFFFFF);
-  static const Color secondary = Color(0xFF64748B);
-  static const Color onSecondary = Color(0xFFFFFFFF);
-  static const Color destructive = Color(0xFFDC2626);
-  static const Color onDestructive = Color(0xFFFFFFFF);
-  static const Color success = Color(0xFF16A34A);
-  static const Color onSuccess = Color(0xFFFFFFFF);
-  static const Color warning = Color(0xFFD97706);
-  static const Color onWarning = Color(0xFFFFFFFF);
-  static const Color error = Color(0xFFDC2626);
-  static const Color onError = Color(0xFFFFFFFF);
-  static const Color surface = Color(0xFFFFFFFF);
-  static const Color onSurface = Color(0xFF0F172A);
-  static const Color background = Color(0xFFF8FAFC);
-  static const Color onBackground = Color(0xFF0F172A);
-  static const Color border = Color(0xFFE2E8F0);
-  static const Color disabled = Color(0xFFCBD5E1);
-  static const Color onDisabled = Color(0xFF94A3B8);
-  static const Color primaryMuted = Color(0xFFDBEAFE);
-  /// Lightest tint of `primary` for large-area background washes.
-  /// ⚠️ No prior equivalent; hex inferred as lighter than `primaryMuted`.
-  static const Color primarySubtle = Color(0xFFEFF6FF);
-  static const Color destructiveMuted = Color(0xFFFEE2E2);
-  /// Same hex as `destructiveMuted` — error and destructive share the same base colour.
-  static const Color errorMuted = Color(0xFFFEE2E2);
-  static const Color successMuted = Color(0xFFDCFCE7);
-  static const Color warningMuted = Color(0xFFFEF3C7);
-  static const Color surfaceSecondary = Color(0xFFF1F5F9);
-  static const Color surfaceTertiary = Color(0xFFE2E8F0);
-  /// Same as `onSurface`; explicit alias for readability.
-  static const Color textPrimary = Color(0xFF0F172A);
-  /// ⚠️ No prior equivalent; hex inferred between `onSurface` and `textTertiary`.
-  static const Color textSecondary = Color(0xFF475569);
-  static const Color textTertiary = Color(0xFF94A3B8);
-  /// ⚠️ No prior equivalent; hex inferred (same channel as dark `textSecondary`).
-  static const Color textDisabled = Color(0xFF94A3B8);
-  static const Color textInverse = Color(0xFFFFFFFF);
-  static const Color overlay = Color(0x66000000);
-  /// Same hex as `overlay`; consumers apply an opacity modifier for scrim use-cases.
-  static const Color scrim = Color(0x66000000);
-  static const Color link = Color(0xFF1D4ED8);
-  static const Color focus = Color(0xFF2563EB);
-  static const Color separator = Color(0xFFCBD5E1);
-}
-
-/// Semantic color tokens for dark mode.
-class AppColorsDark {
-  AppColorsDark._();
-
-  static const Color primary = Color(0xFF3B82F6);
-  static const Color onPrimary = Color(0xFF0B1220);
-  static const Color secondary = Color(0xFF94A3B8);
-  static const Color onSecondary = Color(0xFF0B1220);
-  static const Color destructive = Color(0xFFF87171);
-  static const Color onDestructive = Color(0xFF0B1220);
-  static const Color success = Color(0xFF4ADE80);
-  static const Color onSuccess = Color(0xFF0B1220);
-  static const Color warning = Color(0xFFFBBF24);
-  static const Color onWarning = Color(0xFF0B1220);
-  static const Color error = Color(0xFFF87171);
-  static const Color onError = Color(0xFF0B1220);
-  static const Color surface = Color(0xFF1E293B);
-  static const Color onSurface = Color(0xFFF1F5F9);
-  static const Color background = Color(0xFF0F172A);
-  static const Color onBackground = Color(0xFFF1F5F9);
-  static const Color border = Color(0xFF334155);
-  static const Color disabled = Color(0xFF334155);
-  static const Color onDisabled = Color(0xFF64748B);
-  static const Color primaryMuted = Color(0xFF1E3A8A);
-  /// Lightest tint of `primary` for large-area background washes.
-  /// ⚠️ No prior equivalent; hex inferred as lighter than `primaryMuted`.
-  static const Color primarySubtle = Color(0xFF0B1E42);
-  static const Color destructiveMuted = Color(0xFF7F1D1D);
-  /// Same hex as `destructiveMuted` — error and destructive share the same base colour.
-  static const Color errorMuted = Color(0xFF7F1D1D);
-  static const Color successMuted = Color(0xFF14532D);
-  static const Color warningMuted = Color(0xFF78350F);
-  static const Color surfaceSecondary = Color(0xFF273549);
-  static const Color surfaceTertiary = Color(0xFF334155);
-  /// Same as `onSurface`; explicit alias for readability.
-  static const Color textPrimary = Color(0xFFF1F5F9);
-  /// ⚠️ No prior equivalent; hex inferred between `onSurface` and `textTertiary`.
-  static const Color textSecondary = Color(0xFF94A3B8);
-  static const Color textTertiary = Color(0xFF64748B);
-  /// ⚠️ No prior equivalent; hex inferred (same channel as light `textSecondary`).
-  static const Color textDisabled = Color(0xFF475569);
-  static const Color textInverse = Color(0xFF0F172A);
-  static const Color overlay = Color(0x99000000);
-  /// Same hex as `overlay`; consumers apply an opacity modifier for scrim use-cases.
-  static const Color scrim = Color(0x99000000);
-  static const Color link = Color(0xFF60A5FA);
-  static const Color focus = Color(0xFF60A5FA);
-  static const Color separator = Color(0xFF334155);
-}
+import '../theme/syzygy_theme.dart';
+import 'color_tokens.dart';
 
 /// [ThemeExtension] exposing semantic color tokens through [Theme.of].
 ///
@@ -184,83 +87,153 @@ class AppColors extends ThemeExtension<AppColors> {
   final Color separator;
 
   static const AppColors light = AppColors(
-    primary: AppColorsLight.primary,
-    onPrimary: AppColorsLight.onPrimary,
-    secondary: AppColorsLight.secondary,
-    onSecondary: AppColorsLight.onSecondary,
-    destructive: AppColorsLight.destructive,
-    onDestructive: AppColorsLight.onDestructive,
-    success: AppColorsLight.success,
-    onSuccess: AppColorsLight.onSuccess,
-    warning: AppColorsLight.warning,
-    onWarning: AppColorsLight.onWarning,
-    error: AppColorsLight.error,
-    onError: AppColorsLight.onError,
-    surface: AppColorsLight.surface,
-    onSurface: AppColorsLight.onSurface,
-    background: AppColorsLight.background,
-    onBackground: AppColorsLight.onBackground,
-    border: AppColorsLight.border,
-    disabled: AppColorsLight.disabled,
-    onDisabled: AppColorsLight.onDisabled,
-    primaryMuted: AppColorsLight.primaryMuted,
-    primarySubtle: AppColorsLight.primarySubtle,
-    destructiveMuted: AppColorsLight.destructiveMuted,
-    errorMuted: AppColorsLight.errorMuted,
-    successMuted: AppColorsLight.successMuted,
-    warningMuted: AppColorsLight.warningMuted,
-    surfaceSecondary: AppColorsLight.surfaceSecondary,
-    surfaceTertiary: AppColorsLight.surfaceTertiary,
-    textPrimary: AppColorsLight.textPrimary,
-    textSecondary: AppColorsLight.textSecondary,
-    textTertiary: AppColorsLight.textTertiary,
-    textDisabled: AppColorsLight.textDisabled,
-    textInverse: AppColorsLight.textInverse,
-    overlay: AppColorsLight.overlay,
-    scrim: AppColorsLight.scrim,
-    link: AppColorsLight.link,
-    focus: AppColorsLight.focus,
-    separator: AppColorsLight.separator,
+    primary: Color(SyzygyColorTokensLight.primary),
+    onPrimary: Color(SyzygyColorTokensLight.onPrimary),
+    secondary: Color(SyzygyColorTokensLight.secondary),
+    onSecondary: Color(SyzygyColorTokensLight.textInverse),
+    destructive: Color(SyzygyColorTokensLight.destructive),
+    onDestructive: Color(SyzygyColorTokensLight.onDestructive),
+    success: Color(SyzygyColorTokensLight.success),
+    onSuccess: Color(SyzygyColorTokensLight.onSuccess),
+    warning: Color(SyzygyColorTokensLight.warning),
+    onWarning: Color(SyzygyColorTokensLight.onWarning),
+    error: Color(SyzygyColorTokensLight.error),
+    onError: Color(SyzygyColorTokensLight.onError),
+    surface: Color(SyzygyColorTokensLight.surface),
+    onSurface: Color(SyzygyColorTokensLight.onSurface),
+    background: Color(SyzygyColorTokensLight.background),
+    onBackground: Color(SyzygyColorTokensLight.textPrimary),
+    border: Color(SyzygyColorTokensLight.border),
+    disabled: Color(SyzygyColorTokensLight.disabled),
+    onDisabled: Color(SyzygyColorTokensLight.textSecondary),
+    primaryMuted: Color(SyzygyColorTokensLight.primaryMuted),
+    primarySubtle: Color(SyzygyColorTokensLight.primarySubtle),
+    destructiveMuted: Color(SyzygyColorTokensLight.destructiveMuted),
+    errorMuted: Color(SyzygyColorTokensLight.errorMuted),
+    successMuted: Color(SyzygyColorTokensLight.successMuted),
+    warningMuted: Color(SyzygyColorTokensLight.warningMuted),
+    surfaceSecondary: Color(SyzygyColorTokensLight.surfaceSecondary),
+    surfaceTertiary: Color(SyzygyColorTokensLight.surfaceTertiary),
+    textPrimary: Color(SyzygyColorTokensLight.textPrimary),
+    textSecondary: Color(SyzygyColorTokensLight.textSecondary),
+    textTertiary: Color(SyzygyColorTokensLight.textTertiary),
+    textDisabled: Color(SyzygyColorTokensLight.textDisabled),
+    textInverse: Color(SyzygyColorTokensLight.textInverse),
+    overlay: Color.from(
+      alpha: SyzygyColorTokensLight.overlayAlpha,
+      red: 0,
+      green: 0,
+      blue: 0,
+    ),
+    scrim: Color.from(
+      alpha: SyzygyColorTokensLight.overlayAlpha,
+      red: 0,
+      green: 0,
+      blue: 0,
+    ),
+    link: Color(SyzygyColorTokensLight.link),
+    focus: Color(SyzygyColorTokensLight.focus),
+    separator: Color(SyzygyColorTokensLight.separator),
   );
 
   static const AppColors dark = AppColors(
-    primary: AppColorsDark.primary,
-    onPrimary: AppColorsDark.onPrimary,
-    secondary: AppColorsDark.secondary,
-    onSecondary: AppColorsDark.onSecondary,
-    destructive: AppColorsDark.destructive,
-    onDestructive: AppColorsDark.onDestructive,
-    success: AppColorsDark.success,
-    onSuccess: AppColorsDark.onSuccess,
-    warning: AppColorsDark.warning,
-    onWarning: AppColorsDark.onWarning,
-    error: AppColorsDark.error,
-    onError: AppColorsDark.onError,
-    surface: AppColorsDark.surface,
-    onSurface: AppColorsDark.onSurface,
-    background: AppColorsDark.background,
-    onBackground: AppColorsDark.onBackground,
-    border: AppColorsDark.border,
-    disabled: AppColorsDark.disabled,
-    onDisabled: AppColorsDark.onDisabled,
-    primaryMuted: AppColorsDark.primaryMuted,
-    primarySubtle: AppColorsDark.primarySubtle,
-    destructiveMuted: AppColorsDark.destructiveMuted,
-    errorMuted: AppColorsDark.errorMuted,
-    successMuted: AppColorsDark.successMuted,
-    warningMuted: AppColorsDark.warningMuted,
-    surfaceSecondary: AppColorsDark.surfaceSecondary,
-    surfaceTertiary: AppColorsDark.surfaceTertiary,
-    textPrimary: AppColorsDark.textPrimary,
-    textSecondary: AppColorsDark.textSecondary,
-    textTertiary: AppColorsDark.textTertiary,
-    textDisabled: AppColorsDark.textDisabled,
-    textInverse: AppColorsDark.textInverse,
-    overlay: AppColorsDark.overlay,
-    scrim: AppColorsDark.scrim,
-    link: AppColorsDark.link,
-    focus: AppColorsDark.focus,
-    separator: AppColorsDark.separator,
+    primary: Color(SyzygyColorTokensDark.primary),
+    onPrimary: Color(SyzygyColorTokensDark.onPrimary),
+    secondary: Color(SyzygyColorTokensDark.secondary),
+    onSecondary: Color(SyzygyColorTokensDark.textInverse),
+    destructive: Color(SyzygyColorTokensDark.destructive),
+    onDestructive: Color(SyzygyColorTokensDark.onDestructive),
+    success: Color(SyzygyColorTokensDark.success),
+    onSuccess: Color(SyzygyColorTokensDark.onSuccess),
+    warning: Color(SyzygyColorTokensDark.warning),
+    onWarning: Color(SyzygyColorTokensDark.onWarning),
+    error: Color(SyzygyColorTokensDark.error),
+    onError: Color(SyzygyColorTokensDark.onError),
+    surface: Color(SyzygyColorTokensDark.surface),
+    onSurface: Color(SyzygyColorTokensDark.onSurface),
+    background: Color(SyzygyColorTokensDark.background),
+    onBackground: Color(SyzygyColorTokensDark.textPrimary),
+    border: Color(SyzygyColorTokensDark.border),
+    disabled: Color(SyzygyColorTokensDark.disabled),
+    onDisabled: Color(SyzygyColorTokensDark.textSecondary),
+    primaryMuted: Color(SyzygyColorTokensDark.primaryMuted),
+    primarySubtle: Color(SyzygyColorTokensDark.primarySubtle),
+    destructiveMuted: Color(SyzygyColorTokensDark.destructiveMuted),
+    errorMuted: Color(SyzygyColorTokensDark.errorMuted),
+    successMuted: Color(SyzygyColorTokensDark.successMuted),
+    warningMuted: Color(SyzygyColorTokensDark.warningMuted),
+    surfaceSecondary: Color(SyzygyColorTokensDark.surfaceSecondary),
+    surfaceTertiary: Color(SyzygyColorTokensDark.surfaceTertiary),
+    textPrimary: Color(SyzygyColorTokensDark.textPrimary),
+    textSecondary: Color(SyzygyColorTokensDark.textSecondary),
+    textTertiary: Color(SyzygyColorTokensDark.textTertiary),
+    textDisabled: Color(SyzygyColorTokensDark.textDisabled),
+    textInverse: Color(SyzygyColorTokensDark.textInverse),
+    overlay: Color.from(
+      alpha: SyzygyColorTokensDark.overlayAlpha,
+      red: 0,
+      green: 0,
+      blue: 0,
+    ),
+    scrim: Color.from(
+      alpha: SyzygyColorTokensDark.overlayAlpha,
+      red: 0,
+      green: 0,
+      blue: 0,
+    ),
+    link: Color(SyzygyColorTokensDark.link),
+    focus: Color(SyzygyColorTokensDark.focus),
+    separator: Color(SyzygyColorTokensDark.separator),
+  );
+
+  static const AppColors highContrast = AppColors(
+    primary: Color(SyzygyColorTokensHighContrast.primary),
+    onPrimary: Color(SyzygyColorTokensHighContrast.onPrimary),
+    secondary: Color(SyzygyColorTokensHighContrast.secondary),
+    onSecondary: Color(SyzygyColorTokensHighContrast.textInverse),
+    destructive: Color(SyzygyColorTokensHighContrast.destructive),
+    onDestructive: Color(SyzygyColorTokensHighContrast.onDestructive),
+    success: Color(SyzygyColorTokensHighContrast.success),
+    onSuccess: Color(SyzygyColorTokensHighContrast.onSuccess),
+    warning: Color(SyzygyColorTokensHighContrast.warning),
+    onWarning: Color(SyzygyColorTokensHighContrast.onWarning),
+    error: Color(SyzygyColorTokensHighContrast.error),
+    onError: Color(SyzygyColorTokensHighContrast.onError),
+    surface: Color(SyzygyColorTokensHighContrast.surface),
+    onSurface: Color(SyzygyColorTokensHighContrast.onSurface),
+    background: Color(SyzygyColorTokensHighContrast.background),
+    onBackground: Color(SyzygyColorTokensHighContrast.textPrimary),
+    border: Color(SyzygyColorTokensHighContrast.border),
+    disabled: Color(SyzygyColorTokensHighContrast.disabled),
+    onDisabled: Color(SyzygyColorTokensHighContrast.textSecondary),
+    primaryMuted: Color(SyzygyColorTokensHighContrast.primaryMuted),
+    primarySubtle: Color(SyzygyColorTokensHighContrast.primarySubtle),
+    destructiveMuted: Color(SyzygyColorTokensHighContrast.destructiveMuted),
+    errorMuted: Color(SyzygyColorTokensHighContrast.errorMuted),
+    successMuted: Color(SyzygyColorTokensHighContrast.successMuted),
+    warningMuted: Color(SyzygyColorTokensHighContrast.warningMuted),
+    surfaceSecondary: Color(SyzygyColorTokensHighContrast.surfaceSecondary),
+    surfaceTertiary: Color(SyzygyColorTokensHighContrast.surfaceTertiary),
+    textPrimary: Color(SyzygyColorTokensHighContrast.textPrimary),
+    textSecondary: Color(SyzygyColorTokensHighContrast.textSecondary),
+    textTertiary: Color(SyzygyColorTokensHighContrast.textTertiary),
+    textDisabled: Color(SyzygyColorTokensHighContrast.textDisabled),
+    textInverse: Color(SyzygyColorTokensHighContrast.textInverse),
+    overlay: Color.from(
+      alpha: SyzygyColorTokensHighContrast.overlayAlpha,
+      red: 0,
+      green: 0,
+      blue: 0,
+    ),
+    scrim: Color.from(
+      alpha: SyzygyColorTokensHighContrast.overlayAlpha,
+      red: 0,
+      green: 0,
+      blue: 0,
+    ),
+    link: Color(SyzygyColorTokensHighContrast.link),
+    focus: Color(SyzygyColorTokensHighContrast.focus),
+    separator: Color(SyzygyColorTokensHighContrast.separator),
   );
 
   /// Resolves the current [AppColors] from [context], falling back to
@@ -377,11 +350,19 @@ class AppColors extends ThemeExtension<AppColors> {
       onDisabled: Color.lerp(onDisabled, other.onDisabled, t)!,
       primaryMuted: Color.lerp(primaryMuted, other.primaryMuted, t)!,
       primarySubtle: Color.lerp(primarySubtle, other.primarySubtle, t)!,
-      destructiveMuted: Color.lerp(destructiveMuted, other.destructiveMuted, t)!,
+      destructiveMuted: Color.lerp(
+        destructiveMuted,
+        other.destructiveMuted,
+        t,
+      )!,
       errorMuted: Color.lerp(errorMuted, other.errorMuted, t)!,
       successMuted: Color.lerp(successMuted, other.successMuted, t)!,
       warningMuted: Color.lerp(warningMuted, other.warningMuted, t)!,
-      surfaceSecondary: Color.lerp(surfaceSecondary, other.surfaceSecondary, t)!,
+      surfaceSecondary: Color.lerp(
+        surfaceSecondary,
+        other.surfaceSecondary,
+        t,
+      )!,
       surfaceTertiary: Color.lerp(surfaceTertiary, other.surfaceTertiary, t)!,
       textPrimary: Color.lerp(textPrimary, other.textPrimary, t)!,
       textSecondary: Color.lerp(textSecondary, other.textSecondary, t)!,
@@ -397,31 +378,13 @@ class AppColors extends ThemeExtension<AppColors> {
   }
 }
 
-/// Convenience [ThemeData] builders that register [AppColors] tokens.
+/// Convenience [ThemeData] builders built from the Syzygy themes.
 class AppTheme {
   AppTheme._();
 
-  static ThemeData light() {
-    return ThemeData(
-      brightness: Brightness.light,
-      colorScheme: ColorScheme.fromSeed(
-        seedColor: AppColorsLight.primary,
-        brightness: Brightness.light,
-      ),
-      scaffoldBackgroundColor: AppColorsLight.background,
-      extensions: const [AppColors.light],
-    );
-  }
+  static ThemeData light() => SyzygyTheme.defaultTheme.toThemeData();
 
-  static ThemeData dark() {
-    return ThemeData(
-      brightness: Brightness.dark,
-      colorScheme: ColorScheme.fromSeed(
-        seedColor: AppColorsDark.primary,
-        brightness: Brightness.dark,
-      ),
-      scaffoldBackgroundColor: AppColorsDark.background,
-      extensions: const [AppColors.dark],
-    );
-  }
+  static ThemeData dark() => SyzygyTheme.dark.toThemeData();
+
+  static ThemeData highContrast() => SyzygyTheme.highContrast.toThemeData();
 }

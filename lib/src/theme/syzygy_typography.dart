@@ -2,11 +2,25 @@ import 'package:flutter/material.dart';
 
 class SyzygyTypography {
   const SyzygyTypography({
-    required this.largeTitle, required this.display, required this.title,
-    required this.headline, required this.body, required this.callout,
-    required this.subheadline, required this.footnote, required this.caption,
+    required this.largeTitle,
+    required this.display,
+    required this.title,
+    required this.headline,
+    required this.body,
+    required this.callout,
+    required this.subheadline,
+    required this.footnote,
+    required this.caption,
   });
-  final TextStyle largeTitle, display, title, headline, body, callout, subheadline, footnote, caption;
+  final TextStyle largeTitle,
+      display,
+      title,
+      headline,
+      body,
+      callout,
+      subheadline,
+      footnote,
+      caption;
 
   static const defaultTypography = SyzygyTypography(
     largeTitle: TextStyle(fontSize: 34, fontWeight: FontWeight.bold),

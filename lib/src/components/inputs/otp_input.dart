@@ -1,104 +1,159 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../theme/component_support.dart';
 import '../../theme/theme.dart';
+import '../../utils/input_parsing.dart';
 
-/// A row of [length] fixed single-character boxes for OTP/PIN entry, with
-/// auto-advancing focus as each digit is entered.
+/// One-time code entry drawn as [length] boxes over a single text field, so
+/// system autofill and paste fill every box and backspace removes the previous
+/// digit.
 class OTPInput extends StatefulWidget {
   const OTPInput({
     super.key,
     this.length = 6,
     required this.code,
     required this.onCodeChange,
-  
-    this.theme,});
+    this.autofocus = false,
+    this.theme,
+  });
 
   final int length;
+
+  /// Setting an empty string clears every box.
   final String code;
   final ValueChanged<String> onCodeChange;
-
+  final bool autofocus;
   final SyzygyTheme? theme;
+
   @override
   State<OTPInput> createState() => _OTPInputState();
 }
 
 class _OTPInputState extends State<OTPInput> {
-  late List<TextEditingController> _controllers;
-  late List<FocusNode> _focusNodes;
+  late final TextEditingController _controller = TextEditingController(
+    text: sanitizeOneTimeCode(widget.code, widget.length),
+  );
+  final FocusNode _focus = FocusNode();
 
   @override
   void initState() {
     super.initState();
-    _controllers = List.generate(
-      widget.length,
-      (i) => TextEditingController(text: i < widget.code.length ? widget.code[i] : ''),
-    );
-    _focusNodes = List.generate(widget.length, (_) => FocusNode());
+    _focus.addListener(_rebuild);
+  }
+
+  void _rebuild() => setState(() {});
+
+  @override
+  void didUpdateWidget(OTPInput oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.code != widget.code || oldWidget.length != widget.length) {
+      final code = sanitizeOneTimeCode(widget.code, widget.length);
+      if (code != _controller.text) {
+        _controller.value = TextEditingValue(
+          text: code,
+          selection: TextSelection.collapsed(offset: code.length),
+        );
+      }
+    }
   }
 
   @override
   void dispose() {
-    for (final controller in _controllers) {
-      controller.dispose();
-    }
-    for (final node in _focusNodes) {
-      node.dispose();
-    }
+    _focus.dispose();
+    _controller.dispose();
     super.dispose();
   }
 
-  void _handleChanged(int index, String value) {
-    if (value.isNotEmpty && index < widget.length - 1) {
-      _focusNodes[index + 1].requestFocus();
-    } else if (value.isEmpty && index > 0) {
-      _focusNodes[index - 1].requestFocus();
+  TextEditingValue _format(TextEditingValue oldValue, TextEditingValue next) {
+    var source = next.text;
+    // A full code pasted after existing digits replaces them.
+    if (source.length > oldValue.text.length + 1 &&
+        source.startsWith(oldValue.text)) {
+      final added = source.substring(oldValue.text.length);
+      if (sanitizeOneTimeCode(added, widget.length).length == widget.length) {
+        source = added;
+      }
     }
-    final code = _controllers.map((c) => c.text).join();
-    widget.onCodeChange(code);
+    final code = sanitizeOneTimeCode(source, widget.length);
+    return TextEditingValue(
+      text: code,
+      selection: TextSelection.collapsed(offset: code.length),
+    );
+  }
+
+  Widget _box(SyzygyTheme theme, int index) {
+    final text = _controller.text;
+    final active =
+        _focus.hasFocus &&
+        index == (text.length < widget.length ? text.length : index + 1);
+    return Container(
+      constraints: const BoxConstraints(minHeight: 52),
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: theme.colors.surface,
+        borderRadius: BorderRadius.circular(theme.radius.md),
+        border: Border.all(
+          color: active ? theme.colors.focus : theme.colors.border,
+          width: active ? 2 : 1,
+        ),
+      ),
+      child: Text(
+        index < text.length ? text[index] : '',
+        style: theme.typography.title.copyWith(color: theme.colors.onSurface),
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final theme = widget.theme ?? SyzygyThemeProvider.of(context);
+    final strings = SyzygyThemeProvider.stringsOf(context);
+    final width = widget.length * 48 + (widget.length - 1) * theme.spacing.xs;
 
-
-    return Semantics(
-      label: 'One-time passcode entry, ${widget.length} digits',
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: List.generate(widget.length, (index) {
-          return Padding(
-            padding: EdgeInsets.only(right: index == widget.length - 1 ? 0 : theme.spacing.xs),
-            child: SizedBox(
-              width: 44,
-              height: 52,
-              child: TextField(
-                controller: _controllers[index],
-                focusNode: _focusNodes[index],
-                textAlign: TextAlign.center,
-                keyboardType: TextInputType.number,
-                maxLength: 1,
-                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                style: Theme.of(context).textTheme.titleLarge,
-                decoration: InputDecoration(
-                  counterText: '',
-                  filled: true,
-                  fillColor: theme.colors.surface,
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(theme.radius.md),
-                    borderSide: BorderSide(color: theme.colors.border),
-                  ),
-                  focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(theme.radius.md),
-                    borderSide: BorderSide(color: theme.colors.primary, width: 2),
-                  ),
+    return themed(
+      theme,
+      ConstrainedBox(
+        constraints: BoxConstraints(maxWidth: width),
+        child: Stack(
+          children: [
+            ExcludeSemantics(
+              child: ListenableBuilder(
+                listenable: _controller,
+                builder: (context, _) => Row(
+                  children: [
+                    for (var i = 0; i < widget.length; i++) ...[
+                      if (i > 0) SizedBox(width: theme.spacing.xs),
+                      Expanded(child: _box(theme, i)),
+                    ],
+                  ],
                 ),
-                onChanged: (value) => _handleChanged(index, value),
               ),
             ),
-          );
-        }),
+            Positioned.fill(
+              child: Semantics(
+                label: strings.otpLabel(widget.length),
+                child: TextField(
+                  controller: _controller,
+                  focusNode: _focus,
+                  autofocus: widget.autofocus,
+                  expands: true,
+                  maxLines: null,
+                  showCursor: false,
+                  keyboardType: TextInputType.number,
+                  autofillHints: const [AutofillHints.oneTimeCode],
+                  inputFormatters: [TextInputFormatter.withFunction(_format)],
+                  style: const TextStyle(color: Colors.transparent),
+                  decoration: const InputDecoration.collapsed(hintText: null),
+                  onTap: () => _controller.selection = TextSelection.collapsed(
+                    offset: _controller.text.length,
+                  ),
+                  onChanged: widget.onCodeChange,
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
