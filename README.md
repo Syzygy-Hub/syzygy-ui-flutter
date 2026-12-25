@@ -282,4 +282,5 @@ See the [Components](#components) list above for everything else available.
 - Major: `2.0.0` — breaking changes
 
 ## License
-MIT
+
+MIT. Copyright (c) 2026 [Ayush Kumar Sethi](https://github.com/aks5686). See [LICENSE](LICENSE).

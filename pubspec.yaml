@@ -2,6 +2,7 @@ name: syzygy_ui_flutter
 description: "Production-ready Flutter component library with design tokens, Dark Mode, and zero third-party dependencies"
 version: 3.0.0
 homepage: https://github.com/Syzygy-Hub/syzygy-ui-flutter
+repository: https://github.com/Syzygy-Hub/syzygy-ui-flutter
 
 environment:
   # RadioGroup (used in RadioButtonInput, replacing deprecated Radio.groupValue/
