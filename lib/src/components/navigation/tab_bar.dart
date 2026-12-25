@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart' hide TabBar;
 
-import 'tab_bar_item.dart';
+import '../../theme/component_support.dart';
 import '../../theme/theme.dart';
+import 'nav_item.dart';
+import 'tab_bar_item.dart';
 
-/// An edge-to-edge, icon-and-label tab bar. Presentational only — pass
-/// [selection]/[onSelectionChanged] rather than a `TabController`. Hides
-/// Flutter Material's own `TabBar` so this library can keep the friendly
-/// `TabBar` name — the same convention already used by [Badge].
+/// An edge-to-edge tab bar with icons and labels.
 class TabBar<T> extends StatelessWidget {
   const TabBar({
     super.key,
@@ -25,39 +24,38 @@ class TabBar<T> extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = this.theme ?? SyzygyThemeProvider.of(context);
 
-
-    return DecoratedBox(
-      decoration: BoxDecoration(
+    return themed(
+      theme,
+      Material(
         color: theme.colors.surface,
-        border: Border(top: BorderSide(color: theme.colors.border)),
-      ),
-      child: SafeArea(
-        top: false,
-        child: Row(
-          children: items.map((item) {
-            final selected = item.tag == selection;
-            final color = selected ? theme.colors.primary : theme.colors.secondary;
-            return Expanded(
-              child: Semantics(
-                button: true,
-                selected: selected,
-                label: item.label,
-                child: InkWell(
-                  onTap: () => onSelectionChanged(item.tag),
-                  child: SizedBox(
-                    height: 56,
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(item.icon, color: color, size: 22),
-                        Text(item.label, style: Theme.of(context).textTheme.labelSmall?.copyWith(color: color)),
-                      ],
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            border: Border(top: BorderSide(color: theme.colors.border)),
+          ),
+          child: SafeArea(
+            top: false,
+            child: MediaQuery.withClampedTextScaling(
+              maxScaleFactor: 1.6,
+              child: Row(
+                children: [
+                  for (final item in items)
+                    Expanded(
+                      child: NavItem(
+                        theme: theme,
+                        icon: item.icon,
+                        label: item.label,
+                        selected: item.tag == selection,
+                        showLabel: true,
+                        color: item.tag == selection
+                            ? theme.colors.primary
+                            : theme.colors.textSecondary,
+                        onTap: () => onSelectionChanged(item.tag),
+                      ),
                     ),
-                  ),
-                ),
+                ],
               ),
-            );
-          }).toList(),
+            ),
+          ),
         ),
       ),
     );

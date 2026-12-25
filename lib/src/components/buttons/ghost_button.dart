@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 
+import '../../theme/component_support.dart';
 import '../../theme/theme.dart';
+import 'button_support.dart';
 
-/// A low-emphasis, text-only button with no fill or border.
+/// A low-emphasis, text-only button.
 class GhostButton extends StatelessWidget {
   const GhostButton({
     super.key,
@@ -11,50 +13,40 @@ class GhostButton extends StatelessWidget {
     this.icon,
     this.style,
     this.semanticLabel,
-  
-    this.theme,});
+    this.theme,
+  });
 
   final String label;
   final VoidCallback? onPressed;
   final IconData? icon;
   final ButtonStyle? style;
   final String? semanticLabel;
-
   final SyzygyTheme? theme;
+
   @override
   Widget build(BuildContext context) {
     final theme = this.theme ?? SyzygyThemeProvider.of(context);
+    final c = theme.colors;
 
-    final disabled = onPressed == null;
-
-    return Semantics(
-      button: true,
-      enabled: !disabled,
-      label: semanticLabel ?? label,
-      child: SizedBox(
-        height: theme.spacing.xxl,
+    return themed(
+      theme,
+      buttonSemantics(
+        label: label,
+        semanticLabel: semanticLabel,
+        isLoading: false,
+        loadingText: SyzygyThemeProvider.stringsOf(context).loading,
+        onPressed: onPressed,
         child: TextButton(
           onPressed: onPressed,
-          style: style ??
-              TextButton.styleFrom(
-                foregroundColor: theme.colors.primary,
-                disabledForegroundColor: theme.colors.onDisabled,
-                minimumSize: const Size(48, 48),
-                padding: EdgeInsets.symmetric(horizontal: theme.spacing.md),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(theme.radius.md),
+          style:
+              style ??
+              buttonShape(theme).merge(
+                TextButton.styleFrom(
+                  foregroundColor: c.primary,
+                  disabledForegroundColor: c.textSecondary,
                 ),
               ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (icon != null) ...[
-                Icon(icon, size: 18),
-                SizedBox(width: theme.spacing.sm),
-              ],
-              Text(label),
-            ],
-          ),
+          child: buttonContent(theme, label: label, icon: icon),
         ),
       ),
     );

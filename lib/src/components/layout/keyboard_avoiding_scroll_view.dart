@@ -6,8 +6,11 @@ import '../../theme/theme.dart';
 /// keyboard by default; this wraps [SingleChildScrollView] so content
 /// scrolls into view instead of just being clipped when space runs out.
 class KeyboardAvoidingScrollView extends StatelessWidget {
-  const KeyboardAvoidingScrollView({super.key, required this.child,
-    this.theme,});
+  const KeyboardAvoidingScrollView({
+    super.key,
+    required this.child,
+    this.theme,
+  });
 
   final Widget child;
 
@@ -15,7 +18,7 @@ class KeyboardAvoidingScrollView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SingleChildScrollView(
-      padding: MediaQuery.of(context).viewInsets,
+      padding: MediaQuery.viewInsetsOf(context),
       child: child,
     );
   }

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../theme/component_support.dart';
 import '../../theme/theme.dart';
 
 /// A password input field with a show/hide visibility toggle.
@@ -12,9 +13,10 @@ class SecureInput extends StatefulWidget {
     this.errorText,
     this.enabled = true,
     this.onChanged,
+    this.autofillHints = const [AutofillHints.password],
     this.decoration,
-  
-    this.theme,});
+    this.theme,
+  });
 
   final String label;
   final TextEditingController? controller;
@@ -22,9 +24,10 @@ class SecureInput extends StatefulWidget {
   final String? errorText;
   final bool enabled;
   final ValueChanged<String>? onChanged;
+  final Iterable<String>? autofillHints;
   final InputDecoration? decoration;
-
   final SyzygyTheme? theme;
+
   @override
   State<SecureInput> createState() => _SecureInputState();
 }
@@ -35,83 +38,42 @@ class _SecureInputState extends State<SecureInput> {
   @override
   Widget build(BuildContext context) {
     final theme = widget.theme ?? SyzygyThemeProvider.of(context);
+    final strings = SyzygyThemeProvider.stringsOf(context);
 
-    final hasError = widget.errorText != null && widget.errorText!.isNotEmpty;
-
-    return Semantics(
-      textField: true,
+    return LabeledField(
+      theme: theme,
       label: widget.label,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            widget.label,
-            style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                  color: theme.colors.onSurface,
-                ),
-          ),
-          SizedBox(height: theme.spacing.xs),
-          ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 48),
-            child: TextFormField(
-              controller: widget.controller,
-              enabled: widget.enabled,
-              obscureText: _obscure,
-              onChanged: widget.onChanged,
-              style: Theme.of(context).textTheme.bodyMedium,
-              decoration: widget.decoration ??
-                  InputDecoration(
-                    hintText: widget.hintText,
-                    errorText: widget.errorText,
-                    filled: true,
-                    fillColor: theme.colors.surface,
-                    contentPadding: EdgeInsets.symmetric(
-                      horizontal: theme.spacing.md,
-                      vertical: theme.spacing.sm,
-                    ),
-                    suffixIcon: Semantics(
-                      button: true,
-                      label: _obscure ? 'Show password' : 'Hide password',
-                      child: SizedBox(
-                        height: 48,
-                        width: 48,
-                        child: IconButton(
-                          onPressed: () {
-                            setState(() => _obscure = !_obscure);
-                          },
-                          icon: Icon(
-                            _obscure
-                                ? Icons.visibility_outlined
-                                : Icons.visibility_off_outlined,
-                          ),
-                        ),
-                      ),
-                    ),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(theme.radius.md),
-                      borderSide: BorderSide(color: theme.colors.border),
-                    ),
-                    enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(theme.radius.md),
-                      borderSide: BorderSide(
-                        color: hasError ? theme.colors.error : theme.colors.border,
-                      ),
-                    ),
-                    focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(theme.radius.md),
-                      borderSide: BorderSide(
-                        color: hasError ? theme.colors.error : theme.colors.primary,
-                        width: 2,
-                      ),
-                    ),
-                    errorBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(theme.radius.md),
-                      borderSide: BorderSide(color: theme.colors.error),
-                    ),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 48),
+        child: TextFormField(
+          controller: widget.controller,
+          enabled: widget.enabled,
+          obscureText: _obscure,
+          autofillHints: widget.enabled ? widget.autofillHints : null,
+          onChanged: widget.onChanged,
+          style: inputTextStyle(theme, enabled: widget.enabled),
+          decoration:
+              widget.decoration ??
+              inputDecoration(
+                theme,
+                hintText: widget.hintText,
+                errorText: widget.errorText,
+                suffixIcon: IconButton(
+                  tooltip: _obscure
+                      ? strings.showPassword
+                      : strings.hidePassword,
+                  color: theme.colors.textSecondary,
+                  onPressed: widget.enabled
+                      ? () => setState(() => _obscure = !_obscure)
+                      : null,
+                  icon: Icon(
+                    _obscure
+                        ? Icons.visibility_outlined
+                        : Icons.visibility_off_outlined,
                   ),
-            ),
-          ),
-        ],
+                ),
+              ),
+        ),
       ),
     );
   }

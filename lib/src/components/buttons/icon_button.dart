@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 
+import '../../theme/component_support.dart';
 import '../../theme/theme.dart';
 
-/// A tappable icon-only button with a minimum 48dp touch target.
+/// A tappable icon-only button with a 48dp touch target.
 class AppIconButton extends StatelessWidget {
   const AppIconButton({
     super.key,
@@ -11,8 +12,8 @@ class AppIconButton extends StatelessWidget {
     required this.semanticLabel,
     this.color,
     this.style,
-  
-    this.theme,});
+    this.theme,
+  });
 
   final IconData icon;
   final VoidCallback? onPressed;
@@ -21,32 +22,29 @@ class AppIconButton extends StatelessWidget {
   final String semanticLabel;
   final Color? color;
   final ButtonStyle? style;
-
   final SyzygyTheme? theme;
+
   @override
   Widget build(BuildContext context) {
     final theme = this.theme ?? SyzygyThemeProvider.of(context);
 
-    final disabled = onPressed == null;
-
-    return Semantics(
-      button: true,
-      enabled: !disabled,
-      label: semanticLabel,
-      child: SizedBox(
-        height: 48,
-        width: 48,
+    return themed(
+      theme,
+      Semantics(
+        container: true,
+        button: true,
+        enabled: onPressed != null,
+        label: semanticLabel,
+        onTap: onPressed,
+        excludeSemantics: true,
         child: IconButton(
           onPressed: onPressed,
           tooltip: semanticLabel,
           icon: Icon(icon),
-          color: color ?? (disabled ? theme.colors.onDisabled : theme.colors.onSurface),
-          style: style ??
-              IconButton.styleFrom(
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(theme.radius.full),
-                ),
-              ),
+          color: color ?? theme.colors.onSurface,
+          disabledColor: theme.colors.textDisabled,
+          constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+          style: style,
         ),
       ),
     );

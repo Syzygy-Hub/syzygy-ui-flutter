@@ -1,30 +1,60 @@
 import 'package:flutter/material.dart';
+
 import '../../theme/theme.dart';
 
-/// Swipeable, paged content — e.g. onboarding screens or an image carousel.
-/// Distinct from `TabBar`, which is navigation chrome; this has no chrome of
-/// its own, just paged content via [PageView]. Note: Flutter's own widget is
-/// named `PageView`, not `PagerView`, so there is no naming collision here.
-class PagerView extends StatelessWidget {
+/// Swipeable paged content. Starts on [initialPage], or wherever [controller]
+/// says when one is given.
+class PagerView extends StatefulWidget {
   const PagerView({
     super.key,
     required this.children,
     this.controller,
+    this.initialPage = 0,
     this.onPageChanged,
-  
-    this.theme,});
+    this.theme,
+  }) : assert(
+         controller == null || initialPage == 0,
+         'Set the start page on the controller.',
+       );
 
   final List<Widget> children;
   final PageController? controller;
+  final int initialPage;
   final ValueChanged<int>? onPageChanged;
-
   final SyzygyTheme? theme;
+
   @override
-  Widget build(BuildContext context) {
-    return PageView(
-      controller: controller,
-      onPageChanged: onPageChanged,
-      children: children,
-    );
+  State<PagerView> createState() => _PagerViewState();
+}
+
+class _PagerViewState extends State<PagerView> {
+  PageController? _own;
+
+  PageController get _controller =>
+      widget.controller ??
+      (_own ??= PageController(initialPage: widget.initialPage));
+
+  @override
+  void didUpdateWidget(PagerView oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.controller == null &&
+        oldWidget.initialPage != widget.initialPage &&
+        _own != null &&
+        _own!.hasClients) {
+      _own!.jumpToPage(widget.initialPage);
+    }
   }
+
+  @override
+  void dispose() {
+    _own?.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => PageView(
+    controller: _controller,
+    onPageChanged: widget.onPageChanged,
+    children: widget.children,
+  );
 }

@@ -37,8 +37,9 @@ class Timeline extends StatelessWidget {
     this.alignment = TimelineItemAlignment.leading,
     this.dotColor,
     this.lineColor,
-  
-    this.theme,});
+
+    this.theme,
+  });
 
   final List<TimelineItem> items;
   final TimelineItemAlignment alignment;
@@ -62,6 +63,7 @@ class Timeline extends StatelessWidget {
       children: [
         for (var i = 0; i < items.length; i++)
           _TimelineRow(
+            theme: theme,
             item: items[i],
             alignment: alignment,
             dotColor: dot,
@@ -78,6 +80,7 @@ class Timeline extends StatelessWidget {
 
 class _TimelineRow extends StatelessWidget {
   const _TimelineRow({
+    required this.theme,
     required this.item,
     required this.alignment,
     required this.dotColor,
@@ -88,6 +91,7 @@ class _TimelineRow extends StatelessWidget {
     required this.segmentHeight,
   });
 
+  final SyzygyTheme theme;
   final TimelineItem item;
   final TimelineItemAlignment alignment;
   final Color dotColor;
@@ -99,9 +103,6 @@ class _TimelineRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = SyzygyThemeProvider.of(context);
-
-
     final marker = Column(
       children: [
         item.icon != null
@@ -109,14 +110,13 @@ class _TimelineRow extends StatelessWidget {
             : Container(
                 width: dotSize,
                 height: dotSize,
-                decoration: BoxDecoration(color: dotColor, shape: BoxShape.circle),
+                decoration: BoxDecoration(
+                  color: dotColor,
+                  shape: BoxShape.circle,
+                ),
               ),
         if (showConnector)
-          Container(
-            width: lineWidth,
-            height: segmentHeight,
-            color: lineColor,
-          ),
+          Container(width: lineWidth, height: segmentHeight, color: lineColor),
       ],
     );
 
@@ -126,38 +126,54 @@ class _TimelineRow extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Row(
-            mainAxisSize: MainAxisSize.min,
+          Wrap(
+            spacing: theme.spacing.sm,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              Text(item.title, style: Theme.of(context).textTheme.titleMedium?.copyWith(color: theme.colors.onSurface)),
-              if (item.timestamp != null) ...[
-                SizedBox(width: theme.spacing.sm),
-                Text(item.timestamp!, style: Theme.of(context).textTheme.bodySmall?.copyWith(color: theme.colors.textTertiary)),
-              ],
+              Text(
+                item.title,
+                style: theme.typography.headline.copyWith(
+                  color: theme.colors.onSurface,
+                ),
+              ),
+              if (item.timestamp != null)
+                Text(
+                  item.timestamp!,
+                  style: theme.typography.footnote.copyWith(
+                    color: theme.colors.textSecondary,
+                  ),
+                ),
             ],
           ),
           if (item.subtitle != null) ...[
             SizedBox(height: theme.spacing.xxs),
-            Text(item.subtitle!, style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: theme.colors.textTertiary)),
+            Text(
+              item.subtitle!,
+              style: theme.typography.subheadline.copyWith(
+                color: theme.colors.textSecondary,
+              ),
+            ),
           ],
         ],
       ),
     );
 
-    return IntrinsicHeight(
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: alignment == TimelineItemAlignment.leading
-            ? [
-                marker,
-                SizedBox(width: theme.spacing.sm),
-                Expanded(child: content),
-              ]
-            : [
-                Expanded(child: content),
-                SizedBox(width: theme.spacing.sm),
-                marker,
-              ],
+    return MergeSemantics(
+      child: IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: alignment == TimelineItemAlignment.leading
+              ? [
+                  marker,
+                  SizedBox(width: theme.spacing.sm),
+                  Expanded(child: content),
+                ]
+              : [
+                  Expanded(child: content),
+                  SizedBox(width: theme.spacing.sm),
+                  marker,
+                ],
+        ),
       ),
     );
   }

@@ -1,0 +1,115 @@
+// Generated from Syzygy-Hub/.github engineering/tooling/tokens/colors.json. Do not edit.
+
+abstract final class SyzygyColorTokensLight {
+  static const int primary = 0xFF5B52C4;
+  static const int onPrimary = 0xFFFFFFFF;
+  static const int primaryMuted = 0xFFE4E2F8;
+  static const int primarySubtle = 0xFFF3F2FC;
+  static const int error = 0xFFC42B2B;
+  static const int onError = 0xFFFFFFFF;
+  static const int errorMuted = 0xFFFBE3E3;
+  static const int destructive = 0xFFC42B2B;
+  static const int onDestructive = 0xFFFFFFFF;
+  static const int destructiveMuted = 0xFFFBE3E3;
+  static const int success = 0xFF146C51;
+  static const int onSuccess = 0xFFFFFFFF;
+  static const int successMuted = 0xFFDCF1E9;
+  static const int warning = 0xFF8F5200;
+  static const int onWarning = 0xFFFFFFFF;
+  static const int warningMuted = 0xFFFCEFD6;
+  static const int background = 0xFFF4F4F8;
+  static const int surface = 0xFFFFFFFF;
+  static const int surfaceSecondary = 0xFFF4F4F8;
+  static const int surfaceTertiary = 0xFFE9E9EF;
+  static const int onSurface = 0xFF1C1C1E;
+  static const int textPrimary = 0xFF1C1C1E;
+  static const int textSecondary = 0xFF55555C;
+  static const int textTertiary = 0xFF74747B;
+  static const int textDisabled = 0xFFB4B4BA;
+  static const int textInverse = 0xFFFFFFFF;
+  static const int border = 0xFFD1D1D6;
+  static const int separator = 0xFFD1D1D6;
+  static const int overlay = 0xFF000000;
+  static const int scrim = 0xFF000000;
+  static const int link = 0xFF5B52C4;
+  static const int focus = 0xFF5B52C4;
+  static const int secondary = 0xFF55555C;
+  static const int disabled = 0xFFCBCBD2;
+  static const double overlayAlpha = 0.4;
+}
+
+abstract final class SyzygyColorTokensDark {
+  static const int primary = 0xFFADA7F0;
+  static const int onPrimary = 0xFF17132E;
+  static const int primaryMuted = 0xFF2E2A5E;
+  static const int primarySubtle = 0xFF1A1836;
+  static const int error = 0xFFFF8A80;
+  static const int onError = 0xFF2A0A08;
+  static const int errorMuted = 0xFF4A1A1A;
+  static const int destructive = 0xFFFF8A80;
+  static const int onDestructive = 0xFF2A0A08;
+  static const int destructiveMuted = 0xFF4A1A1A;
+  static const int success = 0xFF5FD3A8;
+  static const int onSuccess = 0xFF04241A;
+  static const int successMuted = 0xFF0F3A2B;
+  static const int warning = 0xFFFFC266;
+  static const int onWarning = 0xFF2B1A00;
+  static const int warningMuted = 0xFF4A330A;
+  static const int background = 0xFF000000;
+  static const int surface = 0xFF1C1C1E;
+  static const int surfaceSecondary = 0xFF2C2C2E;
+  static const int surfaceTertiary = 0xFF3A3A3C;
+  static const int onSurface = 0xFFF2F2F7;
+  static const int textPrimary = 0xFFF2F2F7;
+  static const int textSecondary = 0xFFB4B4BA;
+  static const int textTertiary = 0xFF8E8E95;
+  static const int textDisabled = 0xFF5A5A5E;
+  static const int textInverse = 0xFF1C1C1E;
+  static const int border = 0xFF48484A;
+  static const int separator = 0xFF38383A;
+  static const int overlay = 0xFF000000;
+  static const int scrim = 0xFF000000;
+  static const int link = 0xFFADA7F0;
+  static const int focus = 0xFFADA7F0;
+  static const int secondary = 0xFFB4B4BA;
+  static const int disabled = 0xFF3A3A3C;
+  static const double overlayAlpha = 0.6;
+}
+
+abstract final class SyzygyColorTokensHighContrast {
+  static const int primary = 0xFF3D348F;
+  static const int onPrimary = 0xFFFFFFFF;
+  static const int primaryMuted = 0xFFD5D2F5;
+  static const int primarySubtle = 0xFFECEBFB;
+  static const int error = 0xFF8E0E0E;
+  static const int onError = 0xFFFFFFFF;
+  static const int errorMuted = 0xFFFFD4D4;
+  static const int destructive = 0xFF8E0E0E;
+  static const int onDestructive = 0xFFFFFFFF;
+  static const int destructiveMuted = 0xFFFFD4D4;
+  static const int success = 0xFF0B4A36;
+  static const int onSuccess = 0xFFFFFFFF;
+  static const int successMuted = 0xFFCDEBDF;
+  static const int warning = 0xFF5F3600;
+  static const int onWarning = 0xFFFFFFFF;
+  static const int warningMuted = 0xFFFFE6BF;
+  static const int background = 0xFFFFFFFF;
+  static const int surface = 0xFFFFFFFF;
+  static const int surfaceSecondary = 0xFFF5F5F5;
+  static const int surfaceTertiary = 0xFFEEEEEE;
+  static const int onSurface = 0xFF000000;
+  static const int textPrimary = 0xFF000000;
+  static const int textSecondary = 0xFF1F1F22;
+  static const int textTertiary = 0xFF333338;
+  static const int textDisabled = 0xFF5C5C62;
+  static const int textInverse = 0xFFFFFFFF;
+  static const int border = 0xFF000000;
+  static const int separator = 0xFF000000;
+  static const int overlay = 0xFF000000;
+  static const int scrim = 0xFF000000;
+  static const int link = 0xFF3D348F;
+  static const int focus = 0xFF3D348F;
+  static const int secondary = 0xFF333338;
+  static const int disabled = 0xFF9E9E9E;
+  static const double overlayAlpha = 0.6;
+}

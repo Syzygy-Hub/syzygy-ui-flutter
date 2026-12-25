@@ -2,45 +2,62 @@ import 'package:flutter/material.dart';
 
 import '../../theme/theme.dart';
 
-/// A small numeric/dot badge meant to overlay an icon (e.g. a bell with an
-/// unread count). Distinct from this library's own [Badge], which is a
-/// standalone labeled pill.
+/// A numeric or dot badge to overlay on an icon.
 class CountBadge extends StatelessWidget {
-  const CountBadge({super.key, this.count, this.maxDisplayCount = 99,
-    this.theme,});
+  const CountBadge({
+    super.key,
+    this.count,
+    this.maxDisplayCount = 99,
+    this.theme,
+  });
 
   final int? count;
   final int maxDisplayCount;
-
   final SyzygyTheme? theme;
+
   @override
   Widget build(BuildContext context) {
     final theme = this.theme ?? SyzygyThemeProvider.of(context);
+    final strings = SyzygyThemeProvider.stringsOf(context);
+    final value = count;
 
-
-    if (count != null && count! > 0) {
-      final display = count! > maxDisplayCount ? '$maxDisplayCount+' : '$count';
+    if (value != null && value > 0) {
+      final display = value > maxDisplayCount ? '$maxDisplayCount+' : '$value';
       return Semantics(
-        label: '$count unread',
+        container: true,
+        label: strings.unreadCount(value),
+        excludeSemantics: true,
         child: Container(
-          constraints: const BoxConstraints(minWidth: 16, minHeight: 16),
+          constraints: const BoxConstraints(minWidth: 18, minHeight: 18),
           padding: EdgeInsets.symmetric(horizontal: theme.spacing.xs),
-          decoration: BoxDecoration(color: theme.colors.destructive, shape: BoxShape.circle),
-          alignment: Alignment.center,
-          child: Text(
-            display,
-            style: Theme.of(context).textTheme.labelSmall?.copyWith(color: theme.colors.onDestructive),
+          decoration: ShapeDecoration(
+            color: theme.colors.destructive,
+            shape: const StadiumBorder(),
+          ),
+          child: Center(
+            widthFactor: 1,
+            heightFactor: 1,
+            child: Text(
+              display,
+              style: theme.typography.caption.copyWith(
+                color: theme.colors.onDestructive,
+              ),
+            ),
           ),
         ),
       );
     }
 
     return Semantics(
-      label: 'New',
+      container: true,
+      label: strings.newItem,
       child: Container(
         width: 10,
         height: 10,
-        decoration: BoxDecoration(color: theme.colors.destructive, shape: BoxShape.circle),
+        decoration: BoxDecoration(
+          color: theme.colors.destructive,
+          shape: BoxShape.circle,
+        ),
       ),
     );
   }

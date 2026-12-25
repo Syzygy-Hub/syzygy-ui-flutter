@@ -1,7 +1,8 @@
 name: syzygy_ui_flutter
-description: "Production-ready Flutter component library with design tokens, Dark Mode, and zero third-party dependencies"
-version: 3.0.0
+description: "Flutter component library with design tokens, light, dark and high-contrast themes, and no third-party dependencies"
+version: 3.5.0
 homepage: https://github.com/Syzygy-Hub/syzygy-ui-flutter
+repository: https://github.com/Syzygy-Hub/syzygy-ui-flutter
 
 environment:
   # RadioGroup (used in RadioButtonInput, replacing deprecated Radio.groupValue/
@@ -9,14 +10,13 @@ environment:
   # introduced of the APIs this library depends on, so it's the binding floor:
   # DropdownButtonFormField.initialValue needs 3.33.0+ and Switch.activeThumbColor
   # needs 3.32.0+, both older than the RadioGroup requirement.
-  # (Color.withValues(), used in ShimmerView, only needed 3.27.0 / Dart 3.6.0.)
+  # (Color.withValues(), used in SkeletonView, only needed 3.27.0 / Dart 3.6.0.)
   sdk: '>=3.9.0 <4.0.0'
   flutter: '>=3.35.0'
 
 dependencies:
   flutter:
     sdk: flutter
-  syzygy_foundation_flutter: ^3.0.0
 
 dev_dependencies:
   flutter_test:

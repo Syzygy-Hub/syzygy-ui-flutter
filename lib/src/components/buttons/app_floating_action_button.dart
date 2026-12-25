@@ -1,36 +1,45 @@
 import 'package:flutter/material.dart';
 
+import '../../theme/component_support.dart';
 import '../../theme/theme.dart';
 
-/// A themed floating action button. Named `AppFloatingActionButton` (not
-/// `FloatingActionButton`) to avoid colliding with Flutter Material's own
-/// `FloatingActionButton` — the same naming-collision-avoidance convention
-/// already used by `AppIconButton`/`AppBackButton`/`SyzygyAppBar`.
+/// A themed floating action button.
 class AppFloatingActionButton extends StatelessWidget {
   const AppFloatingActionButton({
     super.key,
     required this.icon,
     required this.onPressed,
-    this.semanticLabel,
-  
-    this.theme,});
+    required this.semanticLabel,
+    this.theme,
+  });
 
   final IconData icon;
   final VoidCallback onPressed;
-  final String? semanticLabel;
 
+  /// Required so screen readers can describe the button.
+  final String semanticLabel;
   final SyzygyTheme? theme;
+
   @override
   Widget build(BuildContext context) {
     final theme = this.theme ?? SyzygyThemeProvider.of(context);
 
-
-    return FloatingActionButton(
-      onPressed: onPressed,
-      backgroundColor: theme.colors.primary,
-      foregroundColor: theme.colors.onPrimary,
-      tooltip: semanticLabel,
-      child: Icon(icon),
+    return themed(
+      theme,
+      Semantics(
+        container: true,
+        button: true,
+        label: semanticLabel,
+        onTap: onPressed,
+        excludeSemantics: true,
+        child: FloatingActionButton(
+          onPressed: onPressed,
+          backgroundColor: theme.colors.primary,
+          foregroundColor: theme.colors.onPrimary,
+          tooltip: semanticLabel,
+          child: Icon(icon),
+        ),
+      ),
     );
   }
 }

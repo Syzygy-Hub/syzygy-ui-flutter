@@ -1,55 +1,80 @@
 import 'package:flutter/material.dart' hide BottomSheet;
 
-import '../../tokens/radius.dart';
+import '../../theme/component_support.dart';
+import '../../theme/syzygy_theme_provider.dart' show syzygyRouteScope;
 import '../../theme/theme.dart';
 
-/// A bottom-anchored sheet with a grab handle, wrapping
-/// [showModalBottomSheet]. Hides Flutter Material's own `BottomSheet` so
-/// this library can keep the friendly `BottomSheet` name — the same
-/// convention already used by [Badge].
+/// A bottom sheet with a grab handle over a translucent scrim.
 class BottomSheet extends StatelessWidget {
-  const BottomSheet({super.key, required this.child,
-    this.theme,});
+  const BottomSheet({super.key, required this.child, this.theme});
 
   final Widget child;
+  final SyzygyTheme? theme;
 
-  static Future<T?> show<T>(BuildContext context, {required WidgetBuilder builder}) {
-    final colors = SyzygyThemeProvider.of(context).colors;
+  static Future<T?> show<T>(
+    BuildContext context, {
+    required WidgetBuilder builder,
+    SyzygyTheme? theme,
+    bool isScrollControlled = false,
+  }) {
+    final resolved = theme ?? SyzygyThemeProvider.of(context);
     return showModalBottomSheet<T>(
       context: context,
-      backgroundColor: colors.surface,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.only(
-          topLeft: Radius.circular(AppRadius.lg),
-          topRight: Radius.circular(AppRadius.lg),
+      isScrollControlled: isScrollControlled,
+      useSafeArea: true,
+      backgroundColor: resolved.colors.surface,
+      barrierColor: resolved.colors.barrier,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(resolved.radius.lg),
         ),
       ),
-      builder: (context) => BottomSheet(child: builder(context)),
+      builder: (_) => syzygyRouteScope(
+        context,
+        BottomSheet(
+          theme: theme,
+          child: Builder(builder: builder),
+        ),
+      ),
     );
   }
 
-  final SyzygyTheme? theme;
   @override
   Widget build(BuildContext context) {
     final theme = this.theme ?? SyzygyThemeProvider.of(context);
 
-
-    return Padding(
-      padding: EdgeInsets.all(theme.spacing.lg),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            width: 36,
-            height: 4,
-            margin: EdgeInsets.only(bottom: theme.spacing.md),
-            decoration: BoxDecoration(
-              color: theme.colors.border,
-              borderRadius: BorderRadius.circular(theme.radius.full),
+    return themed(
+      theme,
+      Material(
+        color: theme.colors.surface,
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(theme.radius.lg),
+        ),
+        child: DefaultTextStyle.merge(
+          style: theme.typography.subheadline.copyWith(
+            color: theme.colors.onSurface,
+          ),
+          child: Padding(
+            padding: EdgeInsets.all(theme.spacing.lg),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                ExcludeSemantics(
+                  child: Container(
+                    width: 36,
+                    height: 4,
+                    margin: EdgeInsets.only(bottom: theme.spacing.md),
+                    decoration: BoxDecoration(
+                      color: theme.colors.border,
+                      borderRadius: BorderRadius.circular(theme.radius.full),
+                    ),
+                  ),
+                ),
+                Flexible(child: child),
+              ],
             ),
           ),
-          child,
-        ],
+        ),
       ),
     );
   }

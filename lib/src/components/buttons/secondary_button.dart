@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 
+import '../../theme/component_support.dart';
 import '../../theme/theme.dart';
+import 'button_support.dart';
 
-/// A medium-emphasis outlined button, typically paired with a
-/// [PrimaryButton] for secondary actions.
+/// A medium-emphasis outlined button.
 class SecondaryButton extends StatelessWidget {
   const SecondaryButton({
     super.key,
@@ -12,53 +13,48 @@ class SecondaryButton extends StatelessWidget {
     this.icon,
     this.style,
     this.semanticLabel,
-  
-    this.theme,});
+    this.theme,
+  });
 
   final String label;
   final VoidCallback? onPressed;
   final IconData? icon;
   final ButtonStyle? style;
   final String? semanticLabel;
-
   final SyzygyTheme? theme;
+
   @override
   Widget build(BuildContext context) {
     final theme = this.theme ?? SyzygyThemeProvider.of(context);
+    final c = theme.colors;
 
-    final disabled = onPressed == null;
-
-    return Semantics(
-      button: true,
-      enabled: !disabled,
-      label: semanticLabel ?? label,
-      child: SizedBox(
-        height: theme.spacing.xxl,
+    return themed(
+      theme,
+      buttonSemantics(
+        label: label,
+        semanticLabel: semanticLabel,
+        isLoading: false,
+        loadingText: SyzygyThemeProvider.stringsOf(context).loading,
+        onPressed: onPressed,
         child: OutlinedButton(
           onPressed: onPressed,
-          style: style ??
-              OutlinedButton.styleFrom(
-                foregroundColor: theme.colors.primary,
-                disabledForegroundColor: theme.colors.onDisabled,
-                side: BorderSide(
-                  color: disabled ? theme.colors.disabled : theme.colors.primary,
-                ),
-                minimumSize: const Size(48, 48),
-                padding: EdgeInsets.symmetric(horizontal: theme.spacing.md),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(theme.radius.md),
-                ),
-              ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (icon != null) ...[
-                Icon(icon, size: 18),
-                SizedBox(width: theme.spacing.sm),
-              ],
-              Text(label),
-            ],
-          ),
+          style:
+              style ??
+              buttonShape(theme)
+                  .merge(
+                    OutlinedButton.styleFrom(
+                      foregroundColor: c.primary,
+                      disabledForegroundColor: c.textSecondary,
+                    ),
+                  )
+                  .copyWith(
+                    side: WidgetStatePropertyAll(
+                      BorderSide(
+                        color: onPressed == null ? c.disabled : c.primary,
+                      ),
+                    ),
+                  ),
+          child: buttonContent(theme, label: label, icon: icon),
         ),
       ),
     );

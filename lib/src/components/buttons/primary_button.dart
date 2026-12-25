@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 
+import '../../theme/component_support.dart';
 import '../../theme/theme.dart';
+import 'button_support.dart';
 
-/// A filled, high-emphasis button for the primary action on a screen.
+/// A filled button for the primary action. With [isLoading] it shows a spinner
+/// and is disabled.
 class PrimaryButton extends StatelessWidget {
   const PrimaryButton({
     super.key,
@@ -12,8 +15,8 @@ class PrimaryButton extends StatelessWidget {
     this.isLoading = false,
     this.style,
     this.semanticLabel,
-  
-    this.theme,});
+    this.theme,
+  });
 
   final String label;
   final VoidCallback? onPressed;
@@ -21,53 +24,40 @@ class PrimaryButton extends StatelessWidget {
   final bool isLoading;
   final ButtonStyle? style;
   final String? semanticLabel;
-
   final SyzygyTheme? theme;
+
   @override
   Widget build(BuildContext context) {
     final theme = this.theme ?? SyzygyThemeProvider.of(context);
+    final c = theme.colors;
 
-    final disabled = onPressed == null || isLoading;
-
-    return Semantics(
-      button: true,
-      enabled: !disabled,
-      label: semanticLabel ?? label,
-      child: SizedBox(
-        height: theme.spacing.xxl,
+    return themed(
+      theme,
+      buttonSemantics(
+        label: label,
+        semanticLabel: semanticLabel,
+        isLoading: isLoading,
+        loadingText: SyzygyThemeProvider.stringsOf(context).loading,
+        onPressed: onPressed,
         child: ElevatedButton(
-          onPressed: disabled ? null : onPressed,
-          style: style ??
-              ElevatedButton.styleFrom(
-                backgroundColor: theme.colors.primary,
-                foregroundColor: theme.colors.onPrimary,
-                disabledBackgroundColor: theme.colors.disabled,
-                disabledForegroundColor: theme.colors.onDisabled,
-                minimumSize: const Size(48, 48),
-                padding: EdgeInsets.symmetric(horizontal: theme.spacing.md),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(theme.radius.md),
+          onPressed: isLoading ? null : onPressed,
+          style:
+              style ??
+              buttonShape(theme).merge(
+                ElevatedButton.styleFrom(
+                  backgroundColor: c.primary,
+                  foregroundColor: c.onPrimary,
+                  disabledBackgroundColor: c.disabled,
+                  disabledForegroundColor: c.onDisabled,
                 ),
               ),
-          child: isLoading
-              ? SizedBox(
-                  height: theme.spacing.md,
-                  width: theme.spacing.md,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                    valueColor: AlwaysStoppedAnimation<Color>(theme.colors.onPrimary),
-                  ),
-                )
-              : Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (icon != null) ...[
-                      Icon(icon, size: 18),
-                      SizedBox(width: theme.spacing.sm),
-                    ],
-                    Text(label),
-                  ],
-                ),
+          child: buttonContent(
+            theme,
+            label: label,
+            isLoading: isLoading,
+            spinnerColor: c.onDisabled,
+            icon: icon,
+          ),
         ),
       ),
     );

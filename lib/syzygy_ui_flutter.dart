@@ -1,5 +1,5 @@
-/// Production-ready Flutter component library with design tokens,
-/// Dark Mode, and zero third-party dependencies.
+/// Flutter component library with design tokens, light, dark and high-contrast
+/// themes, and no third-party dependencies.
 library;
 
 // Theme
@@ -7,6 +7,7 @@ export 'src/theme/theme.dart';
 
 // Tokens
 export 'src/tokens/colors.dart';
+export 'src/tokens/color_tokens.dart';
 export 'src/tokens/typography.dart';
 export 'src/tokens/spacing.dart';
 export 'src/tokens/radius.dart';
@@ -22,9 +23,7 @@ export 'src/components/buttons/secondary_button.dart';
 export 'src/components/buttons/destructive_button.dart';
 export 'src/components/buttons/ghost_button.dart';
 export 'src/components/buttons/icon_button.dart';
-export 'src/components/buttons/loading_button.dart';
 export 'src/components/buttons/app_floating_action_button.dart';
-export 'src/components/buttons/button_group.dart';
 
 // Inputs
 export 'src/components/inputs/text_input.dart';
@@ -44,7 +43,6 @@ export 'src/components/inputs/date_picker_field.dart';
 export 'src/components/inputs/time_picker_field.dart';
 export 'src/components/inputs/app_form_field.dart';
 export 'src/components/inputs/password_strength_indicator.dart';
-export 'src/components/inputs/searchable_dropdown.dart';
 export 'src/components/inputs/phone_input.dart';
 export 'src/components/inputs/currency_input.dart';
 
@@ -59,7 +57,6 @@ export 'src/components/display/star_rating_view.dart';
 export 'src/components/display/count_badge.dart';
 export 'src/components/display/avatar_group.dart';
 export 'src/components/display/stats_card.dart';
-export 'src/components/display/rating_input.dart';
 export 'src/components/display/page_control.dart';
 export 'src/components/display/accordion.dart';
 export 'src/components/display/timeline.dart';
@@ -69,7 +66,6 @@ export 'src/components/display/color_swatch_view.dart';
 export 'src/components/feedback/loading_view.dart';
 export 'src/components/feedback/empty_state_view.dart';
 export 'src/components/feedback/toast_view.dart';
-export 'src/components/feedback/shimmer_view.dart';
 export 'src/components/feedback/progress_bar.dart';
 export 'src/components/feedback/pull_to_refresh.dart';
 export 'src/components/feedback/error_state_view.dart';
@@ -89,7 +85,6 @@ export 'src/components/badges/badge.dart';
 // Overlay
 export 'src/components/overlay/modal_dialog.dart';
 export 'src/components/overlay/bottom_sheet.dart';
-export 'src/components/overlay/collapsible_view.dart';
 export 'src/components/overlay/action_sheet.dart';
 export 'src/components/overlay/popover.dart';
 export 'src/components/overlay/app_tooltip.dart';
@@ -98,7 +93,6 @@ export 'src/components/overlay/app_tooltip.dart';
 export 'src/components/navigation/back_button.dart';
 export 'src/components/navigation/tab_bar_item.dart';
 export 'src/components/navigation/tab_bar.dart';
-export 'src/components/navigation/bottom_navigation_bar.dart';
 export 'src/components/navigation/syzygy_app_bar.dart';
 export 'src/components/navigation/pager_view.dart';
 export 'src/components/navigation/side_menu.dart';
@@ -116,6 +110,9 @@ export 'src/components/layout/labeled_divider.dart';
 
 // Transitions
 export 'src/transitions/navigation_transitions.dart';
+
+// Input parsing
+export 'src/utils/input_parsing.dart';
 
 // Version
 export 'src/version.dart';

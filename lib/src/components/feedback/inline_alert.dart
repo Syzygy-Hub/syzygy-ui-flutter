@@ -5,36 +5,43 @@ import '../../theme/theme.dart';
 /// Variant styling for [InlineAlert].
 enum AlertVariant { info, success, warning, error }
 
-/// An inline status banner with 4 variants, using the `*Muted` color tokens
-/// for background. Also known as `Banner` in other parts of the Syzygy
-/// ecosystem — named `InlineAlert` here since Flutter Material already has
-/// both a `Banner` widget (a diagonal corner ribbon, unrelated purpose) and
-/// a `MaterialBanner` widget (closer in spirit but a full
-/// `ScaffoldMessenger`-queued overlay, not an inline widget), and this
-/// avoids colliding with either.
+/// An inline status banner.
 class InlineAlert extends StatelessWidget {
-  const InlineAlert({super.key, required this.message, required this.variant,
-    this.theme,});
+  const InlineAlert({
+    super.key,
+    required this.message,
+    required this.variant,
+    this.theme,
+  });
 
   final String message;
   final AlertVariant variant;
-
   final SyzygyTheme? theme;
+
   @override
   Widget build(BuildContext context) {
     final theme = this.theme ?? SyzygyThemeProvider.of(context);
-
-
+    final c = theme.colors;
     final (background, foreground, icon) = switch (variant) {
-      AlertVariant.info => (theme.colors.primaryMuted, theme.colors.primary, Icons.info_outline),
-      AlertVariant.success => (theme.colors.successMuted, theme.colors.success, Icons.check_circle_outline),
-      AlertVariant.warning => (theme.colors.warningMuted, theme.colors.warning, Icons.warning_amber_outlined),
-      AlertVariant.error => (theme.colors.destructiveMuted, theme.colors.error, Icons.error_outline),
+      AlertVariant.info => (c.primaryMuted, c.primary, Icons.info_outline),
+      AlertVariant.success => (
+        c.successMuted,
+        c.success,
+        Icons.check_circle_outline,
+      ),
+      AlertVariant.warning => (
+        c.warningMuted,
+        c.warning,
+        Icons.warning_amber_outlined,
+      ),
+      AlertVariant.error => (c.destructiveMuted, c.error, Icons.error_outline),
     };
 
     return Semantics(
+      container: true,
       liveRegion: true,
       label: message,
+      excludeSemantics: true,
       child: Container(
         padding: EdgeInsets.all(theme.spacing.sm),
         decoration: BoxDecoration(
@@ -46,7 +53,14 @@ class InlineAlert extends StatelessWidget {
             Icon(icon, color: foreground, size: 20),
             SizedBox(width: theme.spacing.sm),
             Expanded(
-              child: Text(message, style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: foreground)),
+              // Body text uses the text color: it stays readable on every
+              // muted background, and the icon carries the variant.
+              child: Text(
+                message,
+                style: theme.typography.subheadline.copyWith(
+                  color: c.onSurface,
+                ),
+              ),
             ),
           ],
         ),

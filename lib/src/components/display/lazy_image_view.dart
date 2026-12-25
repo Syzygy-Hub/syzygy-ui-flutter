@@ -1,48 +1,55 @@
 import 'package:flutter/material.dart';
 
-import '../feedback/shimmer_view.dart';
 import '../../theme/theme.dart';
+import '../feedback/skeleton_view.dart';
 
-/// Asynchronously loads a remote image using Flutter's core [Image.network]
-/// (which handles async loading and caching natively — no third-party
-/// image-loading dependency needed), showing a [ShimmerView] placeholder
-/// while loading and a fallback glyph if the load fails.
+/// Loads a remote image with a placeholder while loading and a fallback on
+/// failure. A new [url] loads again, even after a failure.
 class LazyImageView extends StatelessWidget {
   const LazyImageView({
     super.key,
     required this.url,
     this.fit = BoxFit.cover,
-  
-    this.theme,});
+    this.semanticLabel,
+    this.theme,
+  });
 
   final String? url;
   final BoxFit fit;
 
+  /// Describes the image. Leave null for a decorative image.
+  final String? semanticLabel;
   final SyzygyTheme? theme;
+
   @override
   Widget build(BuildContext context) {
     final theme = this.theme ?? SyzygyThemeProvider.of(context);
+    final failed = SyzygyThemeProvider.stringsOf(context).imageFailed;
+    final source = url;
 
-    if (url == null || url!.isEmpty) {
-      return _fallback(theme);
-    }
+    if (source == null || source.isEmpty) return _fallback(theme, failed);
 
     return Image.network(
-      url!,
+      source,
+      // A new URL gets fresh load and error state.
+      key: ValueKey<String>(source),
       fit: fit,
-      loadingBuilder: (context, child, progress) {
-        if (progress == null) return child;
-        return const ShimmerView();
-      },
-      errorBuilder: (context, error, stackTrace) => _fallback(theme),
+      semanticLabel: semanticLabel,
+      excludeFromSemantics: semanticLabel == null,
+      loadingBuilder: (context, child, progress) => progress == null
+          ? child
+          : SkeletonView(height: double.infinity, theme: theme),
+      errorBuilder: (context, error, stackTrace) => _fallback(theme, failed),
     );
   }
 
-  Widget _fallback(SyzygyTheme theme) {
+  Widget _fallback(SyzygyTheme theme, String failed) {
     return Semantics(
-      label: 'Image failed to load',
+      container: true,
+      image: true,
+      label: semanticLabel == null ? failed : '$semanticLabel. $failed',
       child: Container(
-        color: theme.colors.surface,
+        color: theme.colors.surfaceSecondary,
         alignment: Alignment.center,
         child: Icon(Icons.broken_image_outlined, color: theme.colors.secondary),
       ),

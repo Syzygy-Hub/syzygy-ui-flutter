@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
 
-import '../buttons/primary_button.dart';
 import '../../theme/theme.dart';
+import '../buttons/primary_button.dart';
 
-/// A placeholder view for empty lists or missing content, with an
-/// optional call-to-action button.
+/// A placeholder for empty lists or missing content, with an optional action.
 class EmptyStateView extends StatelessWidget {
   const EmptyStateView({
     super.key,
@@ -14,8 +13,8 @@ class EmptyStateView extends StatelessWidget {
     this.ctaLabel,
     this.onCtaPressed,
     this.decoration,
-  
-    this.theme,});
+    this.theme,
+  });
 
   final IconData icon;
   final String title;
@@ -23,47 +22,52 @@ class EmptyStateView extends StatelessWidget {
   final String? ctaLabel;
   final VoidCallback? onCtaPressed;
   final BoxDecoration? decoration;
-
   final SyzygyTheme? theme;
+
   @override
   Widget build(BuildContext context) {
     final theme = this.theme ?? SyzygyThemeProvider.of(context);
 
-
-    return Semantics(
-      label: subtitle == null ? title : '$title. $subtitle',
-      child: Container(
-        decoration: decoration,
-        padding: EdgeInsets.all(theme.spacing.lg),
-        alignment: Alignment.center,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, size: 48, color: theme.colors.secondary),
-            SizedBox(height: theme.spacing.md),
-            Text(
+    return Container(
+      decoration: decoration,
+      padding: EdgeInsets.all(theme.spacing.lg),
+      alignment: Alignment.center,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          ExcludeSemantics(
+            child: Icon(icon, size: 48, color: theme.colors.secondary),
+          ),
+          SizedBox(height: theme.spacing.md),
+          Semantics(
+            header: true,
+            child: Text(
               title,
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    color: theme.colors.onSurface,
-                  ),
+              style: theme.typography.headline.copyWith(
+                color: theme.colors.onSurface,
+              ),
               textAlign: TextAlign.center,
             ),
-            if (subtitle != null) ...[
-              SizedBox(height: theme.spacing.xs),
-              Text(
-                subtitle!,
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: theme.colors.secondary,
-                    ),
-                textAlign: TextAlign.center,
+          ),
+          if (subtitle != null) ...[
+            SizedBox(height: theme.spacing.xs),
+            Text(
+              subtitle!,
+              style: theme.typography.subheadline.copyWith(
+                color: theme.colors.textSecondary,
               ),
-            ],
-            if (ctaLabel != null && onCtaPressed != null) ...[
-              SizedBox(height: theme.spacing.lg),
-              PrimaryButton(label: ctaLabel!, onPressed: onCtaPressed),
-            ],
+              textAlign: TextAlign.center,
+            ),
           ],
-        ),
+          if (ctaLabel != null && onCtaPressed != null) ...[
+            SizedBox(height: theme.spacing.lg),
+            PrimaryButton(
+              label: ctaLabel!,
+              onPressed: onCtaPressed,
+              theme: theme,
+            ),
+          ],
+        ],
       ),
     );
   }
