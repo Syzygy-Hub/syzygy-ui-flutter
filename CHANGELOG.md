@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.5.7] - 2026-12-28
+
+### Added
+- `ValidatedFormField` and `validationMessages` for Foundation `ValidationRule`s
+- `SyzygyErrorView`, `LoadStateView` and `ConnectivityBanner`, from Foundation `SyzygyError`, `LoadState` and `ConnectivityProvider`
+- `PagedList` for `LoadState<SyzygyPage<T>>`
+- `SyzygyDateFormatter` (a Foundation `DateFormatting`), `FormattedDateText`, `formatDate`, and `formatter` / `style` on `DatePickerField`
+- `trackingName`, `logger` and `analytics` on every button; `logger` and `analytics` on `LazyImageView`. Nothing is recorded without them
+- `formatPhoneNumber`
+- `SyzygyStrings`: `errorTitle`, `emptyTitle`, `emptyMessage`, `justNow`, `minutesAgo`, `hoursAgo`, `daysAgo`, `inMinutes`, `inHours`, `inDays`
+
+### Changed
+- Depends on `syzygy_foundation_flutter` 3.5.0 or later
+- `LazyImageView` loads `http` and `https` addresses only; other address kinds no longer load. A load has 15 seconds and at most 10 MB. On the web the address check and time limit apply, but not the size limit, and redirects are left to the browser
+- `PhoneInput` shows a national number grouped for its country while the field is not focused; the values it reports are unchanged
+
+
 ---
 
 ## [3.5.0] - 2026-12-25

@@ -90,28 +90,53 @@ class PhoneInput extends StatefulWidget {
 
 class _PhoneInputState extends State<PhoneInput> {
   late PhoneCountry _country = widget.initialCountry ?? widget.countries.first;
-  late final TextEditingController _controller = TextEditingController(
-    text: widget.value ?? '',
-  );
+  late final TextEditingController _controller = TextEditingController();
+  final FocusNode _focus = FocusNode();
+
+  // The number as typed or given. The field may show it grouped; this is what
+  // is reported.
+  String _typed = '';
+
+  @override
+  void initState() {
+    super.initState();
+    _typed = widget.value ?? '';
+    _show();
+    _focus.addListener(_show);
+  }
+
+  /// Shows [_typed], grouped unless the field is being edited.
+  void _show() {
+    final shown = _focus.hasFocus
+        ? _typed
+        : formatPhoneNumber(_typed, _country.dialCode);
+    if (shown == _controller.text) return;
+    _controller.value = TextEditingValue(
+      text: shown,
+      selection: TextSelection.collapsed(offset: shown.length),
+    );
+  }
 
   @override
   void didUpdateWidget(PhoneInput oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.value != widget.value &&
         normalizePhoneNumber(widget.value ?? '') !=
-            normalizePhoneNumber(_controller.text)) {
-      _controller.text = widget.value ?? '';
+            normalizePhoneNumber(_typed)) {
+      _typed = widget.value ?? '';
+      _show();
     }
   }
 
   @override
   void dispose() {
+    _focus.dispose();
     _controller.dispose();
     super.dispose();
   }
 
   void _emit() {
-    final raw = normalizePhoneNumber(_controller.text);
+    final raw = normalizePhoneNumber(_typed);
     if (raw.isEmpty) {
       widget.onChanged?.call(
         const PhoneNumberValue(raw: '', formatted: '', e164: ''),
@@ -123,8 +148,8 @@ class _PhoneInputState extends State<PhoneInput> {
       PhoneNumberValue(
         raw: raw,
         formatted: international
-            ? _controller.text.trim()
-            : '${_country.dialCode} ${_controller.text.trim()}',
+            ? _typed.trim()
+            : '${_country.dialCode} ${_typed.trim()}',
         e164: international
             ? raw
             : normalizePhoneNumber('${_country.dialCode}$raw'),
@@ -192,6 +217,7 @@ class _PhoneInputState extends State<PhoneInput> {
     );
     if (selected != null && mounted) {
       setState(() => _country = selected);
+      _show();
       _emit();
     }
   }
@@ -256,6 +282,7 @@ class _PhoneInputState extends State<PhoneInput> {
                     constraints: const BoxConstraints(minHeight: 48),
                     child: TextField(
                       controller: _controller,
+                      focusNode: _focus,
                       enabled: widget.enabled,
                       keyboardType: TextInputType.phone,
                       textInputAction: TextInputAction.next,
@@ -266,7 +293,10 @@ class _PhoneInputState extends State<PhoneInput> {
                         TextInputFormatter.withFunction(_limit),
                       ],
                       style: inputTextStyle(theme, enabled: widget.enabled),
-                      onChanged: (_) => _emit(),
+                      onChanged: (text) {
+                        _typed = text;
+                        _emit();
+                      },
                       decoration: inputDecoration(
                         theme,
                         hintText: strings.phoneNumber,

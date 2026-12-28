@@ -132,3 +132,53 @@ String sanitizeOneTimeCode(String input, int length) {
   final digits = _digits(input);
   return digits.length > length ? digits.substring(0, length) : digits;
 }
+
+const _tenDigitDialCodes = {'+1', '+44', '+91'};
+
+/// Groups a national phone number for display, using the [dialCode] of its
+/// country.
+///
+/// "+1" (the default) gives "(555) 123 - 4567". A number starting with "+",
+/// or with more digits than the country allows (10 for "+1", "+44" and "+91",
+/// otherwise [kMaxPhoneDigits]), is returned unchanged.
+String formatPhoneNumber(String number, [String dialCode = '+1']) {
+  final digits = _digits(number);
+  final limit = _tenDigitDialCodes.contains(dialCode) ? 10 : kMaxPhoneDigits;
+  if (number.trimLeft().startsWith('+') || digits.length > limit) {
+    return number;
+  }
+  if (digits.isEmpty) return '';
+
+  // The groups that have digits, the last one taking what is left.
+  String grouped(List<int> sizes) {
+    final groups = <String>[];
+    var start = 0;
+    for (final size in sizes) {
+      if (digits.length - start <= size) break;
+      groups.add(digits.substring(start, start + size));
+      start += size;
+    }
+    groups.add(digits.substring(start));
+    return groups.join(' ');
+  }
+
+  switch (dialCode) {
+    case '+1':
+      if (digits.length <= 3) return '($digits';
+      final area = '(${digits.substring(0, 3)})';
+      if (digits.length <= 6) return '$area ${digits.substring(3)}';
+      return '$area ${digits.substring(3, 6)} - ${digits.substring(6)}';
+    case '+44':
+      return grouped(digits.startsWith('20') ? [2, 4] : [4]);
+    case '+91':
+      return grouped([5]);
+    default:
+      var rest = digits;
+      final groups = <String>[];
+      while (rest.length > 4) {
+        groups.add(rest.substring(0, 3));
+        rest = rest.substring(3);
+      }
+      return [...groups, rest].join(' ');
+  }
+}

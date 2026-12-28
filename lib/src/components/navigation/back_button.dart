@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:syzygy_foundation_flutter/syzygy_foundation_flutter.dart'
+    show AnalyticsProvider, LoggerProtocol;
 
 import '../../theme/theme.dart';
 import '../buttons/icon_button.dart';
@@ -11,12 +13,21 @@ class AppBackButton extends StatelessWidget {
     this.style,
     this.semanticLabel,
     this.theme,
+    this.trackingName,
+    this.logger,
+    this.analytics,
   });
 
   final VoidCallback? onPressed;
   final ButtonStyle? style;
   final String? semanticLabel;
   final SyzygyTheme? theme;
+
+  /// Recorded on a tap as `button` in the log and the `button_tap` event.
+  /// Without it nothing is recorded.
+  final String? trackingName;
+  final LoggerProtocol? logger;
+  final AnalyticsProvider? analytics;
 
   @override
   Widget build(BuildContext context) => AppIconButton(
@@ -25,5 +36,8 @@ class AppBackButton extends StatelessWidget {
     onPressed: onPressed ?? () => Navigator.of(context).maybePop(),
     style: style,
     theme: theme,
+    trackingName: trackingName,
+    logger: logger,
+    analytics: analytics,
   );
 }

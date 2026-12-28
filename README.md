@@ -1,7 +1,7 @@
 # syzygy_ui_flutter
 
 [![Flutter](https://img.shields.io/badge/Flutter-3.35+-02569B?logo=flutter&logoColor=white)](https://flutter.dev)
-[![Version](https://img.shields.io/badge/version-3.5.0-D85A30?style=flat)](https://github.com/Syzygy-Hub/syzygy-ui-flutter/releases)
+[![Version](https://img.shields.io/badge/version-3.5.7-D85A30?style=flat)](https://github.com/Syzygy-Hub/syzygy-ui-flutter/releases)
 [![Platform](https://img.shields.io/badge/Platform-Android%20%7C%20iOS%20%7C%20macOS%20%7C%20Web-lightgrey)](https://flutter.dev)
 [![License](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![CI](https://github.com/Syzygy-Hub/syzygy-ui-flutter/actions/workflows/ci.yml/badge.svg)](https://github.com/Syzygy-Hub/syzygy-ui-flutter/actions/workflows/ci.yml)
@@ -17,7 +17,7 @@ Flutter component library with design tokens, light, dark and high-contrast them
 
 ## Role in the Syzygy Ecosystem
 
-`syzygy-ui-flutter` is the design system layer. It depends only on the Flutter SDK and is independently usable.
+`syzygy-ui-flutter` is the design system layer. It depends only on the Flutter SDK and [`syzygy-foundation-flutter`](https://github.com/Syzygy-Hub/syzygy-foundation-flutter), never on Core, Services or AI.
 
 Full ecosystem architecture: [ecosystem-fragment.md](https://github.com/Syzygy-Hub/.github/blob/main/docs/ecosystem-fragment.md)
 
@@ -30,7 +30,8 @@ Full ecosystem architecture: [ecosystem-fragment.md](https://github.com/Syzygy-H
 Add to your `pubspec.yaml`:
 ```yaml
 dependencies:
-  syzygy_ui_flutter: ^3.5.0
+  syzygy_ui_flutter: ^3.5.7
+  syzygy_foundation_flutter: ^3.5.0 # if you pass Foundation types
 ```
 
 Then run:
@@ -146,7 +147,54 @@ Several components are named to avoid colliding with Flutter Material's own widg
 
 **PagerView — placement note**: PagerView is a presentational paged-content component, not a navigation element. It is listed under **Layout** for that reason — wire its `onPageChanged` output into your own navigator if you want navigation semantics.
 
-**NetworkStatusBanner — Flutter note**: Flutter has no built-in connectivity API, so real network detection requires a third-party package that this library deliberately does not bundle. The banner is controlled/presentational — pass `isOffline` from your own network state.
+**NetworkStatusBanner — Flutter note**: Flutter has no built-in connectivity API, so this library does not detect the network. Pass `isOffline` to `NetworkStatusBanner`, or pass a Foundation `ConnectivityProvider` to `ConnectivityBanner` (Services ships ones your detector can report to).
+
+## Screens, forms and data
+
+```dart
+ValidatedFormField<String>(
+  label: 'Email',
+  value: email,
+  rules: [emailRule], // your own, or Core's
+  showErrors: submitted,
+  child: TextField(onChanged: onEmail),
+)
+
+LoadStateView<User>(
+  state: userState, // Foundation LoadState
+  retry: reload, // offered only for retryable errors
+  content: (context, user) => Text(user.name),
+)
+
+PagedList<Item>(
+  state: itemsState, // LoadState<SyzygyPage<Item>>; join pages with appendPage
+  loadNext: loadNext,
+  retry: loadNext,
+  row: (context, item) => ListRow(title: item.name),
+)
+```
+
+Also: `SyzygyErrorView`, `ConnectivityBanner`, `FormattedDateText`, and `DatePickerField(style: SyzygyDateStyle.medium)`.
+
+### Dates
+
+`SyzygyDateFormatter` uses Flutter's `MaterialLocalizations`, which are English only unless your app adds `flutter_localizations`. Pass the loaded localizations, or use `SyzygyDateFormatter.load(locale, delegate: ...)`. `timeZoneOffset` is a fixed offset from UTC (no daylight saving rules); leave it null for the device's zone. Relative wording comes from `SyzygyStrings`.
+
+### Logging and tracking
+
+```dart
+PrimaryButton(
+  label: 'Save',
+  onPressed: save,
+  trackingName: 'save', // without a name nothing is recorded
+  logger: logger,
+  analytics: analytics,
+)
+```
+
+### Images
+
+`LazyImageView` loads `http` and `https` only, within 15 seconds and up to 10 MB. On the web the browser loads the image, so the size limit and redirect check do not apply.
 
 ## Upgrading to 3.5.0
 

@@ -196,7 +196,7 @@ void main() {
 
     testWidgets('external value updates the field', (tester) async {
       await tester.pumpWidget(app(const PhoneInput(value: '123')));
-      expect(_controller(tester).text, '123');
+      expect(_controller(tester).text, '(123');
       await tester.pumpWidget(app(const PhoneInput(value: '')));
       expect(_controller(tester).text, '');
     });
