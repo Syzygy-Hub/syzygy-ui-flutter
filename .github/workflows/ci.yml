@@ -12,4 +12,5 @@ jobs:
   ci:
     uses: Syzygy-Hub/.github/.github/workflows/flutter-ci.yml@main
     with:
+      breaking_check: true
       flutter_version: '3.35.0'
