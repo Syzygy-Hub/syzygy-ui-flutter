@@ -120,7 +120,7 @@ export 'src/components/layout/labeled_divider.dart';
 export 'src/transitions/navigation_transitions.dart';
 
 // Input parsing
-export 'src/utils/input_parsing.dart';
+export 'src/utils/input_parsing.dart' hide toAsciiDigits;
 export 'src/utils/form_validation.dart';
 
 // Dates

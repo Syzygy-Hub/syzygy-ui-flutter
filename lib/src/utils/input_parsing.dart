@@ -116,15 +116,43 @@ String formatCurrencyValue(
 /// The longest phone number allowed by E.164, in digits.
 const int kMaxPhoneDigits = 15;
 
+final _decimalDigit = RegExp(r'\p{Nd}', unicode: true);
+final _leadingPlus = RegExp(r'^[\s(]*[+＋]');
+
+bool _isDecimalDigit(int codePoint) =>
+    _decimalDigit.hasMatch(String.fromCharCode(codePoint));
+
+/// [input] with every Unicode decimal digit written as an ASCII digit.
+String toAsciiDigits(String input) {
+  final out = StringBuffer();
+  for (final rune in input.runes) {
+    if (!_isDecimalDigit(rune)) {
+      out.writeCharCode(rune);
+      continue;
+    }
+    // Decimal digits come in runs of whole blocks of ten, zero first, so the
+    // distance from the start of the run gives the value.
+    var start = rune;
+    while (_isDecimalDigit(start - 1)) {
+      start--;
+    }
+    out.write((rune - start) % 10);
+  }
+  return out.toString();
+}
+
 /// Keeps digits and one leading "+", up to [kMaxPhoneDigits] digits.
-/// Returns an empty string when there are no digits.
+///
+/// Any Unicode decimal digit counts and is returned as ASCII; a full-width plus
+/// counts as "+", also after "(". Returns an empty string when there are no
+/// digits.
 String normalizePhoneNumber(String input) {
-  var digits = _digits(input);
+  var digits = _digits(toAsciiDigits(input));
   if (digits.isEmpty) return '';
   if (digits.length > kMaxPhoneDigits) {
     digits = digits.substring(0, kMaxPhoneDigits);
   }
-  return input.trimLeft().startsWith('+') ? '+$digits' : digits;
+  return _leadingPlus.hasMatch(input) ? '+$digits' : digits;
 }
 
 /// Removes non-digits from a one-time code and drops digits past [length].
@@ -138,13 +166,14 @@ const _tenDigitDialCodes = {'+1', '+44', '+91'};
 /// Groups a national phone number for display, using the [dialCode] of its
 /// country.
 ///
-/// "+1" (the default) gives "(555) 123 - 4567". A number starting with "+",
-/// or with more digits than the country allows (10 for "+1", "+44" and "+91",
+/// "+1" (the default) gives "(555) 123 - 4567". Any Unicode decimal digit
+/// counts and is shown as ASCII. A number whose first character other than
+/// white space or "(" is "+" or the full-width plus, or with more digits than the country allows (10 for "+1", "+44" and "+91",
 /// otherwise [kMaxPhoneDigits]), is returned unchanged.
 String formatPhoneNumber(String number, [String dialCode = '+1']) {
-  final digits = _digits(number);
+  final digits = _digits(toAsciiDigits(number));
   final limit = _tenDigitDialCodes.contains(dialCode) ? 10 : kMaxPhoneDigits;
-  if (number.trimLeft().startsWith('+') || digits.length > limit) {
+  if (_leadingPlus.hasMatch(number) || digits.length > limit) {
     return number;
   }
   if (digits.isEmpty) return '';

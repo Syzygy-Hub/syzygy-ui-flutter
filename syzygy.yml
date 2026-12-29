@@ -8,3 +8,4 @@ language: dart
 package_manager: pub.dev
 license: MIT
 version: 3.5.7
+syzygy_foundation: ">=3.5.0"

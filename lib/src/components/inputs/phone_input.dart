@@ -100,10 +100,13 @@ class _PhoneInputState extends State<PhoneInput> {
   @override
   void initState() {
     super.initState();
-    _typed = widget.value ?? '';
+    _typed = _ascii(widget.value);
     _show();
     _focus.addListener(_show);
   }
+
+  static String _ascii(String? value) =>
+      toAsciiDigits(value ?? '').replaceAll('＋', '+');
 
   /// Shows [_typed], grouped unless the field is being edited.
   void _show() {
@@ -123,7 +126,7 @@ class _PhoneInputState extends State<PhoneInput> {
     if (oldWidget.value != widget.value &&
         normalizePhoneNumber(widget.value ?? '') !=
             normalizePhoneNumber(_typed)) {
-      _typed = widget.value ?? '';
+      _typed = _ascii(widget.value);
       _show();
     }
   }
@@ -163,12 +166,12 @@ class _PhoneInputState extends State<PhoneInput> {
   ) {
     final buffer = StringBuffer();
     var digits = 0;
-    for (final char in next.text.split('')) {
+    for (final char in _ascii(next.text).split('')) {
       if (RegExp(r'[0-9]').hasMatch(char)) {
         if (digits == kMaxPhoneDigits) continue;
         digits++;
       } else if (char == '+') {
-        if (buffer.toString().trim().isNotEmpty) continue;
+        if (buffer.toString().contains(RegExp(r'[^\s(]'))) continue;
       } else if (!RegExp(r'[\s\-()]').hasMatch(char)) {
         continue;
       }
@@ -178,7 +181,10 @@ class _PhoneInputState extends State<PhoneInput> {
     if (text == next.text) return next;
     return TextEditingValue(
       text: text,
-      selection: TextSelection.collapsed(offset: text.length),
+      // Digits written as ASCII keep the cursor where it was.
+      selection: text.length == next.text.length
+          ? next.selection
+          : TextSelection.collapsed(offset: text.length),
     );
   }
 

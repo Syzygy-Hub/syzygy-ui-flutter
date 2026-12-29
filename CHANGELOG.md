@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [3.5.7] - 2026-12-28
+## [3.5.7] - 2026-12-29
 
 ### Added
 - `ValidatedFormField` and `validationMessages` for Foundation `ValidationRule`s
@@ -21,7 +21,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 - Depends on `syzygy_foundation_flutter` 3.5.0 or later
 - `LazyImageView` loads `http` and `https` addresses only; other address kinds no longer load. A load has 15 seconds and at most 10 MB. On the web the address check and time limit apply, but not the size limit, and redirects are left to the browser
-- `PhoneInput` shows a national number grouped for its country while the field is not focused; the values it reports are unchanged
+- `PhoneInput` shows a national number grouped for its country while the field is not focused
+
+### Fixed
+- Phone numbers: any Unicode decimal digit counts and is shown as ASCII in `formatPhoneNumber`, `normalizePhoneNumber` and `PhoneInput`. A full-width plus, or a "+" after "(", marks an international number
+- `LazyImageView` accepts any 2xx status, refuses an address with no host (relative paths on the web too) or with leading white space, and reports a redirect it cannot read as `redirect`
+- A tracking name of only white space records nothing
+- `PagedList` asks again for a page it asked for before a reload
 
 
 ---
@@ -203,7 +209,8 @@ No carry-over patch fixes were needed in this repo for this release — the Page
 - Full Dark Mode support via ThemeExtension.
 - 18 tests passing.
 
-[Unreleased]: https://github.com/Syzygy-Hub/syzygy-ui-flutter/compare/3.5.0...HEAD
+[Unreleased]: https://github.com/Syzygy-Hub/syzygy-ui-flutter/compare/3.5.7...HEAD
+[3.5.7]: https://github.com/Syzygy-Hub/syzygy-ui-flutter/compare/3.5.0...3.5.7
 [3.5.0]: https://github.com/Syzygy-Hub/syzygy-ui-flutter/compare/3.0.0...3.5.0
 [3.0.0]: https://github.com/Syzygy-Hub/syzygy-ui-flutter/compare/2.5.0...3.0.0
 [2.5.0]: https://github.com/Syzygy-Hub/syzygy-ui-flutter/compare/2.4.0...2.5.0

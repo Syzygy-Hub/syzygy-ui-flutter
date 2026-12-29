@@ -2,6 +2,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:syzygy_foundation_flutter/syzygy_foundation_flutter_testing.dart';
+import 'package:syzygy_ui_flutter/src/utils/input_parsing.dart'
+    show toAsciiDigits;
 import 'package:syzygy_ui_flutter/syzygy_ui_flutter.dart';
 
 import 'support.dart';
@@ -80,6 +82,9 @@ void main() {
       await t.pumpWidget(field('', showErrors: true, error: 'Taken'));
       expect(find.text('Taken'), findsOneWidget);
       expect(find.text('Required'), findsNothing);
+      // An empty error is no error: the rule message shows.
+      await t.pumpWidget(field('', showErrors: true, error: ''));
+      expect(find.text('Required'), findsOneWidget);
     });
   });
 
@@ -264,6 +269,26 @@ void main() {
       expect(next, 1);
     });
 
+    testWidgets('asks again for a new page value and after a reload', (
+      t,
+    ) async {
+      final page = _page(1);
+      await t.pumpWidget(list(LoadState.loaded(page)));
+      await t.pump();
+      await t.pumpWidget(list(LoadState.loaded(_page(1))));
+      await t.pump();
+      expect(next, 2);
+
+      await t.pumpWidget(list(LoadState.loaded(page)));
+      await t.pump();
+      await t.pumpWidget(list(const LoadState()));
+      await t.pump();
+      next = 0;
+      await t.pumpWidget(list(LoadState.loaded(page)));
+      await t.pump();
+      expect(next, 1);
+    });
+
     testWidgets('does not ask before the last row appears', (t) async {
       final long = SyzygyPage(
         items: List.generate(100, (i) => i),
@@ -404,6 +429,24 @@ void main() {
       expect(analytics.trackedEvents, isEmpty);
     });
 
+    testWidgets('a blank name records nothing', (t) async {
+      final logger = MockLogger();
+      final analytics = SpyAnalyticsProvider();
+      for (final name in ['', '  \t\n']) {
+        for (final button in buttons(
+          name: name,
+          logger: logger,
+          analytics: analytics,
+          onPressed: () {},
+        )) {
+          await t.pumpWidget(app(Center(child: button)));
+          await t.tap(find.byWidget(button));
+        }
+      }
+      expect(logger.entries, isEmpty);
+      expect(analytics.trackedEvents, isEmpty);
+    });
+
     testWidgets('a disabled or loading button records nothing', (t) async {
       final logger = MockLogger();
       await t.pumpWidget(
@@ -450,6 +493,58 @@ void main() {
       expect(formatPhoneNumber('1234567890123456', '+49'), '1234567890123456');
       expect(formatPhoneNumber('', '+91'), '');
       expect(formatPhoneNumber('5551234567'), '(555) 123 - 4567');
+    });
+
+    test('any decimal digit counts and is shown as ASCII', () {
+      const arabic = '٥٥٥١٢٣٤٥٦٧';
+      const fullWidth = '５５５１２３４５６７';
+      const bold = '𝟓𝟓𝟓𝟏𝟐𝟑𝟒𝟓𝟔𝟕';
+      for (final digits in [arabic, fullWidth, bold]) {
+        expect(formatPhoneNumber(digits), '(555) 123 - 4567');
+        expect(normalizePhoneNumber(digits), '5551234567');
+      }
+      expect(toAsciiDigits('०१२३४५६७८९ 𝟎𝟗𝟘𝟡'), '0123456789 0909');
+      // Superscripts are not digits.
+      expect(formatPhoneNumber('²³'), '');
+      expect(normalizePhoneNumber('12²'), '12');
+      expect(formatPhoneNumber('abc'), '');
+    });
+
+    test('both forms take Arabic-Indic digits and keep a lone plus', () {
+      const digits = '٥٥٥١٢٣٤٥٦٧';
+      expect(formatPhoneNumber(digits), '(555) 123 - 4567');
+      expect(formatPhoneNumber(digits, '+91'), '55512 34567');
+      expect(formatPhoneNumber('+'), '+');
+      expect(formatPhoneNumber('+', '+44'), '+');
+    });
+
+    test('a number with a leading plus is returned unchanged', () {
+      for (final number in [
+        '+44 20 7946',
+        '(+44) 2079460958',
+        ' ( +1) 555',
+        '＋٤٤ ٢٠',
+        '(＋44)',
+      ]) {
+        expect(formatPhoneNumber(number, '+44'), number);
+      }
+      expect(normalizePhoneNumber('(+44) 20'), '+4420');
+      expect(normalizePhoneNumber('＋４４ 20'), '+4420');
+    });
+
+    testWidgets('the field shows other digits as ASCII', (t) async {
+      PhoneNumberValue? reported;
+      await t.pumpWidget(app(PhoneInput(onChanged: (v) => reported = v)));
+      String text() =>
+          t.widget<TextField>(find.byType(TextField)).controller!.text;
+      await t.enterText(find.byType(TextField), '(＋٤٤) ２０');
+      expect(text(), '(+44) 20');
+      expect(reported!.raw, '+4420');
+      expect(reported!.e164, '+4420');
+      await t.pumpWidget(app(const PhoneInput(value: '٥٥٥١٢٣٤٥٦٧')));
+      FocusManager.instance.primaryFocus?.unfocus();
+      await t.pump();
+      expect(text(), '(555) 123 - 4567');
     });
 
     testWidgets('the field groups with the chosen country on leaving', (

@@ -138,11 +138,60 @@ void main() {
         reason: address,
       );
     }
-    // On the web a relative address is resolved against the page.
+    // An address without a host does not load, on the web either.
+    final page = Uri.parse('https://app.test/x/');
+    for (final address in ['a.png', '/a.png', ' https://img.test/a.png']) {
+      expect(imageUri(address, base: page), isNull, reason: address);
+    }
     expect(
-      imageUri('a.png', base: Uri.parse('https://app.test/x/'))?.toString(),
-      'https://app.test/x/a.png',
+      imageUri('//img.test/a.png', base: page)?.toString(),
+      'https://img.test/a.png',
     );
+    expect(imageUri('http://[::1]/a.png')?.host, '::1');
+  });
+
+  test('any 2xx is success', () async {
+    for (final status in [200, 201, 203, 206, 299]) {
+      final client = _Client((_) => _Response(status: status));
+      expect(await fetchImageBytes(_url, client: client), [1, 2, 3]);
+    }
+    for (final status in [199, 300, 304, 500]) {
+      final client = _Client((_) => _Response(status: status));
+      await expectLater(
+        fetchImageBytes(_url, client: client),
+        _fails('http_status'),
+      );
+      expect(client.asked, hasLength(1), reason: 'no retry after $status');
+    }
+  });
+
+  test('five redirects are followed, a sixth is refused', () async {
+    _Client hops(int count) {
+      var left = count;
+      return _Client(
+        (_) => left-- > 0
+            ? _Response(status: 302, location: '/next')
+            : _Response(),
+      );
+    }
+
+    expect(await fetchImageBytes(_url, client: hops(5)), [1, 2, 3]);
+    await expectLater(
+      fetchImageBytes(_url, client: hops(6)),
+      _fails('redirect'),
+    );
+  });
+
+  test('a redirect to an address that cannot be read is redirect', () async {
+    for (final location in ['https://[bad', 'https:///nohost']) {
+      await expectLater(
+        fetchImageBytes(
+          _url,
+          client: _Client((_) => _Response(status: 302, location: location)),
+        ),
+        _fails('redirect'),
+      );
+    }
   });
 
   test('a download is returned and the client closed', () async {
@@ -242,6 +291,7 @@ void main() {
   for (final (url, host, reason) in [
     ('https://img.test/a.png?token=secret', 'img.test', 'http_status'),
     ('ftp://files.test/secret.png', 'files.test', 'unsupported_address'),
+    ('ftp://[::1]/secret.png', '::1', 'unsupported_address'),
   ]) {
     testWidgets('a $reason failure shows the fallback, records host only', (
       t,

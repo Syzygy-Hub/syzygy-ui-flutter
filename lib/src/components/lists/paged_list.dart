@@ -52,7 +52,10 @@ class _PagedListState<T> extends State<PagedList<T>> {
   @override
   void didUpdateWidget(PagedList<T> oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.state.error != null) _asked = null;
+    // A failure or a reload from nothing: the same page may be asked again.
+    if (widget.state.error != null || widget.state.value == null) {
+      _asked = null;
+    }
   }
 
   @override

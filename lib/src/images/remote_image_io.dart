@@ -39,10 +39,14 @@ Future<Uint8List> fetchImageBytes(
         if (location == null || redirects == _maxRedirects) {
           throw const ImageLoadFailure(ImageLoadFailure.redirect);
         }
-        target = target.resolve(location);
+        try {
+          target = target.resolve(location);
+        } on FormatException {
+          throw const ImageLoadFailure(ImageLoadFailure.redirect);
+        }
         continue;
       }
-      if (status != HttpStatus.ok) {
+      if (status < 200 || status >= 300) {
         throw const ImageLoadFailure(ImageLoadFailure.httpStatus);
       }
       final declared = response.contentLength;

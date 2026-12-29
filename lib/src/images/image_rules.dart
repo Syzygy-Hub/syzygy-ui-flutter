@@ -24,11 +24,13 @@ class ImageLoadFailure implements Exception {
 bool isWebAddress(Uri url) =>
     (url.scheme == 'http' || url.scheme == 'https') && url.host.isNotEmpty;
 
-/// [address] as an http or https URL, else null. Relative addresses are
-/// resolved against [base], which is a web address only on the web.
+/// [address] as an http or https URL, else null. An address needs a host and
+/// no leading white space; `//host/path` takes its scheme from [base], which is
+/// a web address only on the web.
 Uri? imageUri(String address, {Uri? base}) {
+  if (address != address.trimLeft()) return null;
   final parsed = Uri.tryParse(address);
-  if (parsed == null) return null;
+  if (parsed == null || parsed.host.isEmpty) return null;
   final Uri url;
   try {
     url = (base ?? Uri.base).resolveUri(parsed);

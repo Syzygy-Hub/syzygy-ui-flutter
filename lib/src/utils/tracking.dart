@@ -10,7 +10,7 @@ VoidCallback? trackedTap(
   required LoggerProtocol? logger,
   required AnalyticsProvider? analytics,
 }) {
-  if (action == null || name == null || name.isEmpty) return action;
+  if (action == null || name == null || name.trim().isEmpty) return action;
   if (logger == null && analytics == null) return action;
   return () {
     logger?.info('Button tapped', metadata: {'button': name});
