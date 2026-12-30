@@ -125,6 +125,41 @@ void main() {
     expect(undone, isTrue);
   });
 
+  testWidgets('snackbar with an action closes after its duration', (
+    tester,
+  ) async {
+    Future<void> open({required bool screenReader}) async {
+      await tester.pumpWidget(
+        app(
+          MediaQuery(
+            data: MediaQueryData(accessibleNavigation: screenReader),
+            child: opener(
+              (context) => ScaffoldMessenger.of(context).showSnackBar(
+                AppSnackbar.build(
+                  context,
+                  message: 'Deleted',
+                  actionLabel: 'Undo',
+                  onAction: () {},
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+      expect(find.text('Deleted'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 4));
+      await tester.pumpAndSettle();
+    }
+
+    await open(screenReader: false);
+    expect(find.text('Deleted'), findsNothing);
+    // Someone using a screen reader needs longer to reach the action.
+    await open(screenReader: true);
+    expect(find.text('Deleted'), findsOneWidget);
+  });
+
   testWidgets('tooltip uses the inverse surface', (tester) async {
     await tester.pumpWidget(
       app(

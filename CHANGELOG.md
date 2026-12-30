@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `SyzygyDateFormatter` (a Foundation `DateFormatting`), `FormattedDateText`, `formatDate`, and `formatter` / `style` on `DatePickerField`
 - `trackingName`, `logger` and `analytics` on every button; `logger` and `analytics` on `LazyImageView`. Nothing is recorded without them
 - `formatPhoneNumber`
+- `autocorrect` on `TextInput`, on by default
 - `SyzygyStrings`: `errorTitle`, `emptyTitle`, `emptyMessage`, `justNow`, `minutesAgo`, `hoursAgo`, `daysAgo`, `inMinutes`, `inHours`, `inDays`
 
 ### Changed
@@ -29,6 +30,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A tracking name of only white space records nothing
 - `PagedList` asks again for a page it asked for before a reload
 - `SecureInput` turns the keyboard's autocorrection, suggestions and automatic capitals off, also while the text is shown
+- `AppSnackbar` with an action closes after its duration on current Flutter versions too; with a screen reader on it stays
+- Long labels and large text no longer overflow `LabeledDivider`, `SectionHeader` (the action moves below the title) and `QuantityStepper`
 
 
 ---

@@ -52,16 +52,22 @@ class QuantityStepper extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               button(Icons.remove, strings.decrease, value <= min, -step),
-              Semantics(
-                label: strings.quantity(value),
-                liveRegion: true,
-                excludeSemantics: true,
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(minWidth: 24),
-                  child: Text(
-                    '$value',
-                    textAlign: TextAlign.center,
-                    style: inputTextStyle(theme),
+              Flexible(
+                child: Semantics(
+                  label: strings.quantity(value),
+                  liveRegion: true,
+                  excludeSemantics: true,
+                  // A long number at a large text size shrinks to fit.
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(minWidth: 24),
+                      child: Text(
+                        '$value',
+                        textAlign: TextAlign.center,
+                        style: inputTextStyle(theme),
+                      ),
+                    ),
                   ),
                 ),
               ),

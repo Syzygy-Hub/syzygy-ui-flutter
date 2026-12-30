@@ -326,6 +326,18 @@ void main() {
       expectNoHelp();
     });
 
+    testWidgets('text input can turn autocorrection off', (tester) async {
+      bool autocorrect() =>
+          tester.widget<EditableText>(find.byType(EditableText)).autocorrect;
+
+      await tester.pumpWidget(app(const TextInput(label: 'Model')));
+      expect(autocorrect(), isTrue);
+      await tester.pumpWidget(
+        app(const TextInput(label: 'Model', autocorrect: false)),
+      );
+      expect(autocorrect(), isFalse);
+    });
+
     testWidgets('tag input adds and removes', (tester) async {
       var tags = <String>['a'];
       await tester.pumpWidget(

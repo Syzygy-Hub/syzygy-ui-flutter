@@ -15,6 +15,7 @@ class TextInput extends StatelessWidget {
     this.keyboardType,
     this.autofillHints,
     this.obscureText = false,
+    this.autocorrect = true,
     this.enabled = true,
     this.onChanged,
     this.decoration,
@@ -29,6 +30,10 @@ class TextInput extends StatelessWidget {
   final TextInputType? keyboardType;
   final Iterable<String>? autofillHints;
   final bool obscureText;
+
+  /// Whether the keyboard may correct the text. Turn it off for names, codes
+  /// and addresses.
+  final bool autocorrect;
   final bool enabled;
   final ValueChanged<String>? onChanged;
   final InputDecoration? decoration;
@@ -47,6 +52,7 @@ class TextInput extends StatelessWidget {
           controller: controller,
           enabled: enabled,
           obscureText: obscureText,
+          autocorrect: autocorrect,
           keyboardType: keyboardType,
           autofillHints: enabled ? autofillHints : null,
           maxLength: maxLength,
