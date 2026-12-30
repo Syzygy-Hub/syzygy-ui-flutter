@@ -12,7 +12,7 @@ environment:
   # needs 3.32.0+, both older than the RadioGroup requirement.
   # (Color.withValues(), used in SkeletonView, only needed 3.27.0 / Dart 3.6.0.)
   sdk: '>=3.9.0 <4.0.0'
-  flutter: '>=3.35.0'
+  flutter: '>=3.44.0'
 
 dependencies:
   flutter:
