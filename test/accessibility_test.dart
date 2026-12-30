@@ -143,6 +143,18 @@ void main() {
     expect(width(3), 16);
   });
 
+  testWidgets('a one-digit count badge stays round with large text', (
+    tester,
+  ) async {
+    for (final scale in [1.0, 2.0, 3.0]) {
+      await tester.pumpWidget(
+        app(const Center(child: CountBadge(count: 7)), textScale: scale),
+      );
+      final size = tester.getSize(find.byType(CountBadge));
+      expect(size.width, greaterThanOrEqualTo(size.height), reason: '$scale');
+    }
+  });
+
   testWidgets('buttons grow with large text instead of clipping', (
     tester,
   ) async {

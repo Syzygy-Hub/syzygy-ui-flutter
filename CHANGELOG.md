@@ -31,7 +31,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `PagedList` asks again for a page it asked for before a reload
 - `SecureInput` turns the keyboard's autocorrection, suggestions and automatic capitals off, also while the text is shown
 - `AppSnackbar` with an action closes after its duration on current Flutter versions too; with a screen reader on it stays
-- Long labels and large text no longer overflow `LabeledDivider`, `SectionHeader` (the action moves below the title) and `QuantityStepper`
+- Long labels and large text no longer overflow `LabeledDivider`, `SectionHeader` (the action moves below the title) and `QuantityStepper`, and a one-digit `CountBadge` stays round
 
 
 ---

@@ -28,7 +28,11 @@ class CountBadge extends StatelessWidget {
         label: strings.unreadCount(value),
         excludeSemantics: true,
         child: Container(
-          constraints: const BoxConstraints(minWidth: 18, minHeight: 18),
+          // Grows with the text, so one digit stays round.
+          constraints: BoxConstraints(
+            minWidth: MediaQuery.textScalerOf(context).scale(18),
+            minHeight: 18,
+          ),
           padding: EdgeInsets.symmetric(horizontal: theme.spacing.xs),
           decoration: ShapeDecoration(
             color: theme.colors.destructive,
