@@ -28,6 +28,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `LazyImageView` accepts any 2xx status, refuses an address with no host (relative paths on the web too) or with leading white space, and reports a redirect it cannot read as `redirect`
 - A tracking name of only white space records nothing
 - `PagedList` asks again for a page it asked for before a reload
+- `SecureInput` turns the keyboard's autocorrection, suggestions and automatic capitals off, also while the text is shown
 
 
 ---

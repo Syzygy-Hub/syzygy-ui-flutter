@@ -311,6 +311,21 @@ void main() {
       expect(find.byTooltip('Hide password'), findsOneWidget);
     });
 
+    testWidgets('secure input never gets keyboard help', (tester) async {
+      await tester.pumpWidget(app(const SecureInput(label: 'Password')));
+      void expectNoHelp() {
+        final field = tester.widget<EditableText>(find.byType(EditableText));
+        expect(field.autocorrect, isFalse);
+        expect(field.enableSuggestions, isFalse);
+        expect(field.textCapitalization, TextCapitalization.none);
+      }
+
+      expectNoHelp();
+      await tester.tap(find.byTooltip('Show password'));
+      await tester.pump();
+      expectNoHelp();
+    });
+
     testWidgets('tag input adds and removes', (tester) async {
       var tags = <String>['a'];
       await tester.pumpWidget(
