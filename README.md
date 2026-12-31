@@ -1,6 +1,6 @@
 # syzygy_ui_flutter
 
-[![Flutter](https://img.shields.io/badge/Flutter-3.35+-02569B?logo=flutter&logoColor=white)](https://flutter.dev)
+[![Flutter](https://img.shields.io/badge/Flutter-3.44+-02569B?logo=flutter&logoColor=white)](https://flutter.dev)
 [![Version](https://img.shields.io/badge/version-3.5.7-D85A30?style=flat)](https://github.com/Syzygy-Hub/syzygy-ui-flutter/releases)
 [![Platform](https://img.shields.io/badge/Platform-Android%20%7C%20iOS%20%7C%20macOS%20%7C%20Web-lightgrey)](https://flutter.dev)
 [![License](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
@@ -29,11 +29,11 @@ Full ecosystem architecture: [ecosystem-fragment.md](https://github.com/Syzygy-H
 
 | Platform | Min Version | Package Manager | Status |
 |---|---|---|---|
-| Flutter | Flutter 3.35+ | pub.dev | ✅ Supported |
+| Flutter | Flutter 3.44+ | pub.dev | ✅ Supported |
 
 ## Requirements
 
-- Flutter 3.35+
+- Flutter 3.44+
 - Dart 3.9+
 
 ## Installation

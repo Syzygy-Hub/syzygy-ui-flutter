@@ -11,6 +11,7 @@ environment:
   # DropdownButtonFormField.initialValue needs 3.33.0+ and Switch.activeThumbColor
   # needs 3.32.0+, both older than the RadioGroup requirement.
   # (Color.withValues(), used in SkeletonView, only needed 3.27.0 / Dart 3.6.0.)
+  # 3.44 itself is the one Flutter version every Syzygy 3.5.7 app and UI package is built and tested on.
   sdk: '>=3.9.0 <4.0.0'
   flutter: '>=3.44.0'
 

@@ -20,6 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `SyzygyStrings`: `errorTitle`, `emptyTitle`, `emptyMessage`, `justNow`, `minutesAgo`, `hoursAgo`, `daysAgo`, `inMinutes`, `inHours`, `inDays`
 
 ### Changed
+- Minimum Flutter raised from 3.35 to 3.44.
 - Depends on `syzygy_foundation_flutter` 3.5.0 or later
 - `LazyImageView` loads `http` and `https` addresses only; other address kinds no longer load. A load has 15 seconds and at most 10 MB. On the web the address check and time limit apply, but not the size limit, and redirects are left to the browser
 - `PhoneInput` shows a national number grouped for its country while the field is not focused
