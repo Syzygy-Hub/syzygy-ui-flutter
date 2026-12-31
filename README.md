@@ -42,7 +42,7 @@ Add to your `pubspec.yaml`:
 ```yaml
 dependencies:
   syzygy_ui_flutter: ^3.5.7
-  syzygy_foundation_flutter: ^3.5.0 # if you pass Foundation types
+  syzygy_foundation_flutter: ^3.5.7 # if you pass Foundation types
 ```
 
 Then run:
