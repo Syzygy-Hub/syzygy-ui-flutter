@@ -1,6 +1,6 @@
 name: syzygy_ui_flutter
 description: "Flutter component library with design tokens, light, dark and high-contrast themes, and no third-party dependencies"
-version: 3.5.0
+version: 3.5.7
 homepage: https://github.com/Syzygy-Hub/syzygy-ui-flutter
 repository: https://github.com/Syzygy-Hub/syzygy-ui-flutter
 
@@ -11,12 +11,14 @@ environment:
   # DropdownButtonFormField.initialValue needs 3.33.0+ and Switch.activeThumbColor
   # needs 3.32.0+, both older than the RadioGroup requirement.
   # (Color.withValues(), used in SkeletonView, only needed 3.27.0 / Dart 3.6.0.)
+  # 3.44 itself is the one Flutter version every Syzygy 3.5.7 app and UI package is built and tested on.
   sdk: '>=3.9.0 <4.0.0'
-  flutter: '>=3.35.0'
+  flutter: '>=3.44.0'
 
 dependencies:
   flutter:
     sdk: flutter
+  syzygy_foundation_flutter: ^3.5.7
 
 dev_dependencies:
   flutter_test:

@@ -22,6 +22,29 @@ class SectionHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = this.theme ?? SyzygyThemeProvider.of(context);
 
+    final heading = Semantics(
+      header: true,
+      child: Text(
+        title,
+        style: theme.typography.headline.copyWith(
+          color: theme.colors.onSurface,
+        ),
+      ),
+    );
+    final action = actionLabel != null && onActionPressed != null
+        ? TextButton(
+            onPressed: onActionPressed,
+            style: TextButton.styleFrom(
+              foregroundColor: theme.colors.primary,
+              minimumSize: const Size(48, 48),
+            ),
+            child: Text(actionLabel!),
+          )
+        : null;
+    // Side by side, large text leaves no room for the title.
+    final stacked =
+        action != null && MediaQuery.textScalerOf(context).scale(1) >= 1.5;
+
     return themed(
       theme,
       Material(
@@ -30,30 +53,21 @@ class SectionHeader extends StatelessWidget {
           constraints: const BoxConstraints(minHeight: 48),
           child: Padding(
             padding: EdgeInsets.symmetric(horizontal: theme.spacing.md),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Semantics(
-                    header: true,
-                    child: Text(
-                      title,
-                      style: theme.typography.headline.copyWith(
-                        color: theme.colors.onSurface,
-                      ),
+            child: stacked
+                ? SizedBox(
+                    width: double.infinity,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [heading, action],
                     ),
+                  )
+                : Row(
+                    children: [
+                      Expanded(child: heading),
+                      ?action,
+                    ],
                   ),
-                ),
-                if (actionLabel != null && onActionPressed != null)
-                  TextButton(
-                    onPressed: onActionPressed,
-                    style: TextButton.styleFrom(
-                      foregroundColor: theme.colors.primary,
-                      minimumSize: const Size(48, 48),
-                    ),
-                    child: Text(actionLabel!),
-                  ),
-              ],
-            ),
           ),
         ),
       ),

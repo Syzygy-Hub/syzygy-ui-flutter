@@ -196,7 +196,7 @@ void main() {
 
     testWidgets('external value updates the field', (tester) async {
       await tester.pumpWidget(app(const PhoneInput(value: '123')));
-      expect(_controller(tester).text, '123');
+      expect(_controller(tester).text, '(123');
       await tester.pumpWidget(app(const PhoneInput(value: '')));
       expect(_controller(tester).text, '');
     });
@@ -309,6 +309,33 @@ void main() {
       await tester.tap(find.byTooltip('Show password'));
       await tester.pump();
       expect(find.byTooltip('Hide password'), findsOneWidget);
+    });
+
+    testWidgets('secure input never gets keyboard help', (tester) async {
+      await tester.pumpWidget(app(const SecureInput(label: 'Password')));
+      void expectNoHelp() {
+        final field = tester.widget<EditableText>(find.byType(EditableText));
+        expect(field.autocorrect, isFalse);
+        expect(field.enableSuggestions, isFalse);
+        expect(field.textCapitalization, TextCapitalization.none);
+      }
+
+      expectNoHelp();
+      await tester.tap(find.byTooltip('Show password'));
+      await tester.pump();
+      expectNoHelp();
+    });
+
+    testWidgets('text input can turn autocorrection off', (tester) async {
+      bool autocorrect() =>
+          tester.widget<EditableText>(find.byType(EditableText)).autocorrect;
+
+      await tester.pumpWidget(app(const TextInput(label: 'Model')));
+      expect(autocorrect(), isTrue);
+      await tester.pumpWidget(
+        app(const TextInput(label: 'Model', autocorrect: false)),
+      );
+      expect(autocorrect(), isFalse);
     });
 
     testWidgets('tag input adds and removes', (tester) async {

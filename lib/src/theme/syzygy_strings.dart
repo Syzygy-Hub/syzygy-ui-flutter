@@ -43,6 +43,16 @@ class SyzygyStrings {
     this.trendUp = 'Up',
     this.trendDown = 'Down',
     this.trendNeutral = 'No change',
+    this.errorTitle = 'Something went wrong',
+    this.emptyTitle = 'Nothing here yet',
+    this.emptyMessage = 'There is nothing to show.',
+    this.justNow = 'just now',
+    this.minutesAgo = _minutesAgo,
+    this.hoursAgo = _hoursAgo,
+    this.daysAgo = _daysAgo,
+    this.inMinutes = _inMinutes,
+    this.inHours = _inHours,
+    this.inDays = _inDays,
   });
 
   final String confirm;
@@ -86,6 +96,16 @@ class SyzygyStrings {
   final String trendUp;
   final String trendDown;
   final String trendNeutral;
+  final String errorTitle;
+  final String emptyTitle;
+  final String emptyMessage;
+  final String justNow;
+  final String Function(int count) minutesAgo;
+  final String Function(int count) hoursAgo;
+  final String Function(int count) daysAgo;
+  final String Function(int count) inMinutes;
+  final String Function(int count) inHours;
+  final String Function(int count) inDays;
 
   /// Returns a copy with the given strings replaced.
   SyzygyStrings copyWith({
@@ -130,6 +150,16 @@ class SyzygyStrings {
     String? trendUp,
     String? trendDown,
     String? trendNeutral,
+    String? errorTitle,
+    String? emptyTitle,
+    String? emptyMessage,
+    String? justNow,
+    String Function(int count)? minutesAgo,
+    String Function(int count)? hoursAgo,
+    String Function(int count)? daysAgo,
+    String Function(int count)? inMinutes,
+    String Function(int count)? inHours,
+    String Function(int count)? inDays,
   }) => SyzygyStrings(
     confirm: confirm ?? this.confirm,
     cancel: cancel ?? this.cancel,
@@ -172,6 +202,16 @@ class SyzygyStrings {
     trendUp: trendUp ?? this.trendUp,
     trendDown: trendDown ?? this.trendDown,
     trendNeutral: trendNeutral ?? this.trendNeutral,
+    errorTitle: errorTitle ?? this.errorTitle,
+    emptyTitle: emptyTitle ?? this.emptyTitle,
+    emptyMessage: emptyMessage ?? this.emptyMessage,
+    justNow: justNow ?? this.justNow,
+    minutesAgo: minutesAgo ?? this.minutesAgo,
+    hoursAgo: hoursAgo ?? this.hoursAgo,
+    daysAgo: daysAgo ?? this.daysAgo,
+    inMinutes: inMinutes ?? this.inMinutes,
+    inHours: inHours ?? this.inHours,
+    inDays: inDays ?? this.inDays,
   );
 
   static String _passwordStrength(String s) => 'Password strength: $s';
@@ -183,4 +223,10 @@ class SyzygyStrings {
   static String _pageOf(int p, int c) => 'Page $p of $c';
   static String _rating(int r, int m) => 'Rating: $r out of $m stars';
   static String _stars(int n) => '$n star${n == 1 ? '' : 's'}';
+  static String _minutesAgo(int n) => '$n min ago';
+  static String _hoursAgo(int n) => '$n h ago';
+  static String _daysAgo(int n) => '$n day${n == 1 ? '' : 's'} ago';
+  static String _inMinutes(int n) => 'in $n min';
+  static String _inHours(int n) => 'in $n h';
+  static String _inDays(int n) => 'in $n day${n == 1 ? '' : 's'}';
 }

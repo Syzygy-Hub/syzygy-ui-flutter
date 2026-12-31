@@ -3,7 +3,8 @@ import 'package:flutter/material.dart';
 import '../../theme/component_support.dart';
 import '../../theme/theme.dart';
 
-/// A password input field with a show/hide visibility toggle.
+/// A password input field with a show/hide visibility toggle. The keyboard's
+/// autocorrection, suggestions and automatic capitals are always off.
 class SecureInput extends StatefulWidget {
   const SecureInput({
     super.key,
@@ -49,6 +50,10 @@ class _SecureInputState extends State<SecureInput> {
           controller: widget.controller,
           enabled: widget.enabled,
           obscureText: _obscure,
+          // Also when shown: the keyboard must not change, suggest or learn it.
+          autocorrect: false,
+          enableSuggestions: false,
+          textCapitalization: TextCapitalization.none,
           autofillHints: widget.enabled ? widget.autofillHints : null,
           onChanged: widget.onChanged,
           style: inputTextStyle(theme, enabled: widget.enabled),

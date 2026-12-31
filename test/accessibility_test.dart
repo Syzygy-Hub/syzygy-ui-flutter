@@ -76,6 +76,85 @@ void main() {
     }
   });
 
+  testWidgets('long labels fit a narrow screen at the largest text', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(320, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    const label = 'Continue with one of these accounts';
+    final cases = <String, Widget>{
+      for (final alignment in LabeledDividerAlignment.values)
+        'divider $alignment': LabeledDivider(
+          label: label,
+          alignment: alignment,
+        ),
+      'section header': SectionHeader(
+        title: label,
+        actionLabel: 'See everything',
+        onActionPressed: () {},
+      ),
+      'stepper': QuantityStepper(
+        value: 1000000,
+        max: 9999999,
+        onChanged: (_) {},
+      ),
+    };
+    for (final scale in [1.0, 2.0, 3.0]) {
+      for (final MapEntry(:key, :value) in cases.entries) {
+        await tester.pumpWidget(app(Center(child: value), textScale: scale));
+        expect(tester.takeException(), isNull, reason: '$key at $scale');
+      }
+      for (final page in galleryPages.entries) {
+        await tester.pumpWidget(
+          app(SingleChildScrollView(child: page.value()), textScale: scale),
+        );
+        await tester.pump(const Duration(milliseconds: 400));
+        expect(tester.takeException(), isNull, reason: '${page.key} at $scale');
+      }
+    }
+  });
+
+  testWidgets('labeled divider keeps its lines, and fits in a dialog', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      app(
+        const AlertDialog(
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              LabeledDivider(
+                label: 'or',
+                alignment: LabeledDividerAlignment.leading,
+              ),
+              LabeledDivider(label: 'Continue with one of these accounts'),
+            ],
+          ),
+        ),
+        textScale: 2,
+      ),
+    );
+    expect(tester.takeException(), isNull);
+    double width(int line) =>
+        tester.getSize(find.byType(DividerLine).at(line)).width;
+    expect(width(1), closeTo(width(0) * 4, 0.01));
+    expect(width(2), 16);
+    expect(width(3), 16);
+  });
+
+  testWidgets('a one-digit count badge stays round with large text', (
+    tester,
+  ) async {
+    for (final scale in [1.0, 2.0, 3.0]) {
+      await tester.pumpWidget(
+        app(const Center(child: CountBadge(count: 7)), textScale: scale),
+      );
+      final size = tester.getSize(find.byType(CountBadge));
+      expect(size.width, greaterThanOrEqualTo(size.height), reason: '$scale');
+    }
+  });
+
   testWidgets('buttons grow with large text instead of clipping', (
     tester,
   ) async {
